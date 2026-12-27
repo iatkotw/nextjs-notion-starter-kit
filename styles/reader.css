@@ -1,0 +1,404 @@
+.reader {
+  max-width: 748px;
+  padding-top: 48px;
+}
+.reader.with-toc {
+  max-width: 1072px;
+  display: grid;
+  grid-template-columns: minmax(0, 746px) minmax(170px, 1fr);
+  gap: clamp(36px, 6vw, 88px);
+}
+.reader .reading-content {
+  min-width: 0;
+}
+.reading-head {
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 27px;
+}
+.reading-head h1 {
+  font-size: clamp(38px, 4.2vw, 55px);
+  line-height: 1.1;
+  letter-spacing: -0.037em;
+  margin: 28px 0 16px;
+  overflow-wrap: anywhere;
+}
+.reading-head .metadata {
+  font-size: 13px;
+}
+.contents {
+  position: sticky;
+  align-self: start;
+  top: 42px;
+  margin-top: 63px;
+  max-height: calc(100vh - 80px);
+  overflow: auto;
+  border-left: 1px solid var(--line);
+}
+.contents h2,
+.exercise-label {
+  font: 620 12px/1.5 var(--notion-font);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.contents h2 {
+  padding: 0 0 10px 21px;
+  color: var(--ink);
+}
+.contents a,
+.mobile-toc a {
+  display: block;
+  font: 450 13px/1.5 var(--notion-font);
+  color: var(--quiet);
+  padding: 7px 0 7px 19px;
+  border-left: 2px solid transparent;
+  overflow-wrap: anywhere;
+}
+.contents a[aria-current],
+.contents a:hover,
+.mobile-toc a:hover {
+  color: var(--accent);
+  border-left-color: var(--accent);
+}
+.mobile-toc {
+  display: none;
+}
+.prose,
+.reader .notion {
+  font: 400 16.5px/1.84 var(--notion-font);
+  color: var(--text);
+  letter-spacing: -0.006em;
+  overflow-wrap: anywhere;
+}
+.prose h2,
+.prose h3,
+.reader .notion-h {
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.prose h2,
+.reader .notion-h1 {
+  margin: 1.5em 0 0.48em;
+  font: 545 32px/1.23 var(--serif);
+  letter-spacing: -0.023em;
+}
+.prose h3,
+.reader .notion-h2,
+.reader .notion-h3 {
+  margin: 1.5em 0 0.55em;
+  font: 615 21px/1.4 var(--notion-font);
+  letter-spacing: -0.021em;
+}
+.reader .notion-h3 {
+  font-size: 18px;
+}
+.prose p {
+  margin: 1em 0;
+}
+.prose a,
+.reader .notion-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--accent), transparent 60%);
+  border-bottom: 0;
+  opacity: 1;
+}
+.prose a:hover,
+.reader .notion-link:hover {
+  text-decoration-color: currentColor;
+}
+.reader .katex {
+  color: var(--ink);
+  font-size: 1.1em;
+  letter-spacing: normal;
+}
+.reader .katex-display {
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+  max-width: 100%;
+  padding: 7px 0;
+  margin: 16px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.reader .katex-display > .katex {
+  min-width: min-content;
+}
+.prose table {
+  width: 100%;
+  margin: 24px 0;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.prose th,
+.prose td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.prose th {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--soft);
+}
+.references {
+  margin-top: 42px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+}
+.references h2 {
+  font-size: 25px;
+  width: 100%;
+}
+.references a {
+  color: var(--accent);
+  font-size: 15px;
+}
+.references a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.next-read {
+  display: block;
+  margin-top: 50px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.next-read small {
+  color: var(--quiet);
+}
+.next-read span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  color: var(--accent);
+  font: 510 27px/1.25 var(--serif);
+  letter-spacing: -0.025em;
+  margin-top: 5px;
+}
+.next-read:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.exercise {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  margin: 32px 0;
+  padding: 25px 28px;
+  font: 450 14px/1.6 var(--notion-font);
+  font-variant-numeric: tabular-nums;
+}
+.exercise-label,
+.slider > span,
+.choices,
+.reading-values {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.exercise-label {
+  color: var(--accent);
+}
+.exercise-label button {
+  font: 500 13px/1.4 var(--notion-font);
+  color: var(--quiet);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.exercise-label button:hover {
+  color: var(--accent);
+}
+.exercise h3 {
+  margin: 12px 0 24px;
+  font: 550 26px/1.22 var(--serif);
+}
+.exercise p {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin: 20px 0 0;
+  color: var(--text);
+  font-size: 14px;
+}
+.parameters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+.slider {
+  display: block;
+  font-size: 13px;
+}
+.slider input {
+  margin: 8px 0 0;
+  accent-color: var(--accent);
+  width: 100%;
+  height: 24px;
+  cursor: pointer;
+}
+.slider strong {
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.choices {
+  justify-content: flex-start;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.choices span {
+  margin-right: 8px;
+}
+.choices button {
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  min-width: 44px;
+  padding: 6px 10px;
+}
+.choices button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.bars {
+  margin-top: 22px;
+}
+.bars > div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 82px;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.bars > div > div {
+  height: 10px;
+  background: var(--soft);
+  border-radius: 3px;
+}
+.bars i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 0.12s ease-out;
+}
+.bars > div:nth-child(2) i {
+  background: var(--red);
+}
+.bars > div:nth-child(3) i {
+  background: var(--ink);
+}
+.bars > div:nth-child(4) i {
+  background: var(--quiet);
+}
+.bars b {
+  text-align: right;
+  font-weight: 560;
+}
+.plot {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  margin: 20px auto 16px;
+}
+.plot text {
+  fill: var(--quiet);
+  font-size: 12px;
+}
+.reading-values {
+  justify-content: center;
+  column-gap: 20px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .reader,
+  .reader.with-toc {
+    display: block;
+    max-width: 740px;
+    padding-top: 36px;
+  }
+  .contents {
+    display: none;
+  }
+  .mobile-toc {
+    display: block;
+    margin: 22px 0;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-toc summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 550;
+    color: var(--accent);
+  }
+  .mobile-toc a {
+    font-size: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .reader,
+  .reader.with-toc {
+    padding-top: 28px;
+  }
+  .reading-head h1 {
+    font-size: 36px;
+    margin-top: 21px;
+  }
+  .prose,
+  .reader .notion {
+    font-size: 16px;
+    line-height: 1.78;
+  }
+  .prose h2,
+  .reader .notion-h1 {
+    font-size: 27px;
+  }
+  .reader .katex-display > .katex {
+    font-size: 1em;
+  }
+  .reader .katex .base {
+    overflow-wrap: normal;
+  }
+  .reader .notion-list li {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .prose th,
+  .prose td {
+    font-size: 12px;
+    padding: 8px 4px;
+  }
+  .exercise {
+    padding: 19px 16px;
+  }
+  .parameters {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .bars > div {
+    grid-template-columns: 75px minmax(0, 1fr) 70px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .exercise h3 {
+    font-size: 23px;
+  }
+  .exercise p {
+    font-size: 13px;
+  }
+  .reading-values {
+    justify-content: flex-start;
+    font-size: 12.5px;
+    column-gap: 10px;
+  }
+}

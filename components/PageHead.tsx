@@ -1,87 +1,53 @@
-import * as React from 'react'
 import Head from 'next/head'
 
-import * as config from '@/lib/config'
-import * as types from '@/lib/types'
+import { author, site as defaultSite, host } from '@/lib/config'
 import { getSocialImageUrl } from '@/lib/get-social-image-url'
+import type { PageProps } from '@/lib/types'
 
-export const PageHead: React.FC<
-  types.PageProps & {
-    title?: string
-    description?: string
-    image?: string
-    url?: string
-  }
-> = ({ site, title, description, pageId, image, url }) => {
-  const rssFeedUrl = `${config.host}/feed`
-
-  title = title ?? site?.name
-  description = description ?? site?.description
-
-  const socialImageUrl = getSocialImageUrl(pageId) || image
-
+export function PageHead({
+  site = defaultSite,
+  title,
+  description,
+  pageId,
+  url,
+  article,
+  noIndex
+}: PageProps & {
+  title?: string
+  description?: string
+  url?: string
+  article?: boolean
+  noIndex?: boolean
+}) {
+  const name =
+    title && title !== site.name ? title + ' · ' + site.name : site.name
+  const summary = description || site.description
+  const canonical = url || host + '/' + (pageId || '')
+  const image = getSocialImageUrl(pageId || 'home')
   return (
     <Head>
-      <meta charSet='utf-8' />
-      <meta httpEquiv='Content-Type' content='text/html; charset=utf-8' />
-      <meta
-        name='viewport'
-        content='width=device-width, initial-scale=1, shrink-to-fit=no'
-      />
-
-      <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fefffe" key="theme-color-light"/>
-      <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2d3439" key="theme-color-dark"/>
-
-      <meta name='robots' content='index,follow' />
-      <meta property='og:type' content='website' />
-
-      {site && (
-        <>
-          <meta property='og:site_name' content={site.name} />
-          <meta property='twitter:domain' content={site.domain} />
-        </>
-      )}
-
-      {config.twitter && (
-        <meta name='twitter:creator' content={`@${config.twitter}`} />
-      )}
-
-      {description && (
-        <>
-          <meta name='description' content={description} />
-          <meta property='og:description' content={description} />
-          <meta name='twitter:description' content={description} />
-        </>
-      )}
-
-      {socialImageUrl ? (
-        <>
-          <meta name='twitter:card' content='summary_large_image' />
-          <meta name='twitter:image' content={socialImageUrl} />
-          <meta property='og:image' content={socialImageUrl} />
-        </>
-      ) : (
-        <meta name='twitter:card' content='summary' />
-      )}
-
-      {url && (
-        <>
-          <link rel='canonical' href={url} />
-          <meta property='og:url' content={url} />
-          <meta property='twitter:url' content={url} />
-        </>
-      )}
-
+      <title>{name}</title>
+      <meta name='viewport' content='width=device-width, initial-scale=1' />
+      <meta name='author' content={author} />
+      <meta name='description' content={summary} />
+      {noIndex && <meta name='robots' content='noindex' />}
+      <link rel='canonical' href={canonical} />
       <link
         rel='alternate'
         type='application/rss+xml'
-        href={rssFeedUrl}
-        title={site?.name}
+        href={host + '/feed'}
+        title={site.name}
       />
-
-      <meta property='og:title' content={title} />
-      <meta name='twitter:title' content={title} />
-      <title>{title}</title>
+      <meta property='og:type' content={article ? 'article' : 'website'} />
+      <meta property='og:site_name' content={site.name} />
+      <meta property='og:url' content={canonical} />
+      <meta property='og:title' content={name} />
+      <meta property='og:description' content={summary} />
+      <meta property='og:image' content={image} />
+      <meta name='twitter:card' content='summary_large_image' />
+      <meta name='twitter:image' content={image} />
+      <meta name='twitter:title' content={name} />
+      <meta name='twitter:description' content={summary} />
     </Head>
   )
 }

@@ -1,6 +1,6 @@
 {
-  "name": "Next.js Notion Starter Kit",
-  "short_name": "Starter Kit",
+  "name": "Yonghai Gong",
+  "short_name": "Yonghai Gong",
   "icons": [
     {
       "src": "/favicon.png",
@@ -18,7 +18,7 @@
       "sizes": "192x192"
     }
   ],
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#fcfbf8",
+  "background_color": "#fcfbf8",
   "display": "standalone"
 }

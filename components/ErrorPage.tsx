@@ -1,24 +1,15 @@
-import * as React from 'react'
+import Link from 'next/link'
 
 import { PageHead } from './PageHead'
-import styles from './styles.module.css'
 
-export const ErrorPage: React.FC<{ statusCode: number }> = ({ statusCode }) => {
-  const title = 'Error'
-
+export function ErrorPage() {
   return (
-    <>
-      <PageHead title={title} />
-
-      <div className={styles.container}>
-        <main className={styles.main}>
-          <h1>Error Loading Page</h1>
-
-          {statusCode && <p>Error code: {statusCode}</p>}
-
-          <img src='/error.png' alt='Error' className={styles.errorImage} />
-        </main>
-      </div>
-    </>
+    <main className='wrap inside personal'>
+      <PageHead title='Unable to load page' noIndex />
+      <h1>Unable to load this page</h1>
+      <p>
+        Please try again in a moment or <Link href='/'>return home</Link>.
+      </p>
+    </main>
   )
 }

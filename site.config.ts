@@ -2,23 +2,25 @@ import { siteConfig } from './lib/site-config'
 
 export default siteConfig({
   // the site's root Notion page (required)
-  rootNotionPageId: '62961c9bfc7d44729c100e8d09aaf458?pvs=4',
+  rootNotionPageId: '62961c9bfc7d44729c100e8d09aaf458',
 
   // if you want to restrict pages to a single notion workspace (optional)
   // (this should be a Notion ID; see the docs for how to extract this)
   rootNotionSpaceId: null,
 
   // basic site info (required)
-  name: 'Next.js Notion Starter Kit',
-  domain: 'https://hot-november-782.notion.site/Next-js-Notion-Starter-Kit-Template-62961c9bfc7d44729c100e8d09aaf458?pvs=4',
+  name: 'Yonghai Gong',
+  domain: 'www.yonghaigong.top',
   author: 'Yonghai Gong',
 
   // open graph metadata (optional)
-  description: 'Example Next.js Notion Starter Kit Site',
+  description:
+    'Research articles and study notes by Yonghai Gong on LLM inference, federated learning and distributed optimization.',
+  includeNotionIdInUrls: false,
 
   // social usernames (optional)
   // twitter: 'transitive_bs',
-  // github: 'transitive-bullshit',
+  github: 'iatkotw',
   // linkedin: 'fisch2',
   // mastodon: '#', // optional mastodon profile URL, provides link verification
   // newsletter: '#', // optional newsletter URL
