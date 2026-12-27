@@ -11,6 +11,13 @@ English is the default on unprefixed URLs. The **EN / 中文** switch opens the 
 - [Agent Infra](https://www.yonghaigong.top/agent-infra) follows a citation check from a tool loop through a harness, coordination and evaluation.
 - [Industry Watch](https://www.yonghaigong.top/industry-watch) links to original announcements and engineering reports. [Reading](https://www.yonghaigong.top/reading) pairs research questions with papers.
 
+Reading and Industry Watch have separate subscriptions. Each link in the feed opens the dated section in the selected language. Edit the original heading block to keep its link stable.
+
+| Section | English | 中文 |
+| --- | --- | --- |
+| Reading | [RSS](https://www.yonghaigong.top/reading/feed) | [导读订阅](https://www.yonghaigong.top/zh/reading/feed) |
+| Industry Watch | [RSS](https://www.yonghaigong.top/industry-watch/feed) | [前沿订阅](https://www.yonghaigong.top/zh/industry-watch/feed) |
+
 ## Editing in Notion
 
 **Anything inside [网站发布](https://app.notion.com/p/443ad269520a802ebb8ce9ebc58497b1) can be public on Notion as soon as it is placed there.** Keep drafts, private research, personal notes, attachments and internal links outside this tree. Check both editions before moving a finished article in. A future date or a draft label cannot make a public Notion page private.
@@ -58,7 +65,7 @@ Edit existing pages in place. Their identifiers keep the original links working.
 
 只给论文简称或发布标题加原文超链接。每项写一段英文和一段以 `中文 · ` 开头的中文说明。业界动态以官方发布日期为准，作者位置改写机构名称，可省略整期引言。网站按日期倒序，同日后添加的组在前，并按原文链接和 arXiv 编号去重。
 
-每周精选由站外已有的本地任务维护。只选可以独立核实的公开论文和一手技术资料。禁止复制私人知识库内容、会话、内部链接、未发表工作或实验数据。发布服务器只匿名读取 Notion 公开目录，不需要桌面端在线。本地选编任务则依赖运行它的设备和相关登录状态。
+周更选编与站点读取相互独立。将核验通过的导读写入 Notion 后，网站和栏目订阅源会读取最新内容。只选可以独立核实的公开论文和一手技术资料。禁止复制私人知识库内容、会话、内部链接、未发表工作或实验数据。发布服务器只匿名读取 Notion 公开目录，不需要桌面端在线。如通过本地任务选编，需在运行任务的设备上保持相应的登录状态。
 
 ## Refresh and withdrawal
 

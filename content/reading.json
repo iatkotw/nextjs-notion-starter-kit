@@ -1,5 +1,30 @@
 [
   {
+    "anchor": "issue-faab9b08e1a9",
+    "date": "2026-12-27",
+    "title": "Should the cache move, or should the request?",
+    "zhTitle": "移动缓存，还是把请求调到缓存旁边？",
+    "intro": "A 1 GiB prefix cache sits on a remote worker. At 4 GiB/s, the transfer alone takes 250 ms. Local prefill takes 180 ms. What changes if bandwidth doubles? What if the remote worker has a long queue?",
+    "zhIntro": "请求要用的 1 GiB 前缀缓存在另一台机器上。按 4 GiB/s 的有效带宽计算，传输本身就要 250 毫秒。本地预填充需要 180 毫秒。如果带宽翻倍，你会怎么选？如果持有前缀的机器排了长队呢？",
+    "papers": [
+      {
+        "label": "CacheGen",
+        "by": "Liu et al. · SIGCOMM 2024",
+        "url": "https://arxiv.org/abs/2310.07240",
+        "text": "CacheGen encodes KV tensors for streaming and adjusts compression as bandwidth changes. In this example, halving the bytes cuts transfer time to 125 ms. That leaves 55 ms for all extra work on the critical path before local prefill wins again. Check accuracy alongside latency.",
+        "zhText": "CacheGen 对 KV 张量编码后再传输，带宽变化时可以调整压缩程度。按上面的算例，若字节数减半，传输耗时降至 125 毫秒。关键路径上的额外开销若超过 55 毫秒，本地预填充又会更快。比较延迟时还要核对精度。"
+      },
+      {
+        "label": "Mooncake",
+        "by": "Qin et al. · FAST 2025",
+        "url": "https://www.usenix.org/conference/fast25/presentation/qin",
+        "text": "Mooncake separates prefill and decoding and gives the scheduler a global view of KV storage. Consider a worker that already holds the prefix but has a 200 ms queue. An idle worker could finish the 180 ms prefill before the busy one starts. Compare queueing, transfer and remaining compute on each route.",
+        "zhText": "Mooncake 将预填充与解码分离，让调度器掌握全局 KV 缓存的分布。假设已有前缀的节点要排队 200 毫秒，空闲节点只用 180 毫秒就能完成预填充，前者还没开始服务，后者已算完。比较路径时要一起算排队、传输和剩余计算时间。"
+      }
+    ]
+  },
+  {
+    "anchor": "issue-d0baa8861cbf",
     "date": "2026-12-27",
     "title": "When does a cache hit actually help?",
     "intro": "Imagine two requests that share a document. The first starts with it. The second puts a question before it. Can both use the same keys and values? These six papers separate the cost of storing a block, the time it takes to deliver it and the effect of changing its context.",

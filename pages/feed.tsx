@@ -4,6 +4,7 @@ import RSS from 'rss'
 
 import { description, host, name } from '@/lib/config'
 import { getSiteMap } from '@/lib/get-site-map'
+import { feedText, sendFeed } from '@/lib/issue-feed'
 import { localPath, siteDescriptionZh } from '@/lib/locale'
 
 export const getServerSideProps: GetServerSideProps = async ({
@@ -26,16 +27,11 @@ export const getServerSideProps: GetServerSideProps = async ({
       title: entry.title,
       url: host + localPath('/' + entry.slug, zh),
       date: new Date(entry.date),
-      description: entry.description,
+      description: feedText(entry.description || ''),
       categories: entry.tags
     })
   }
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  )
-  res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8')
-  res.end(feed.xml({ indent: true }))
+  sendFeed(res, feed.xml({ indent: true }))
   return { props: {} }
 }
 export default function Feed() {

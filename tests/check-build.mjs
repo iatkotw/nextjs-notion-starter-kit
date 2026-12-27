@@ -78,6 +78,23 @@ for (const lang of ['en', 'zh']) {
         )
       )
     }
+  for (const [slug, issues] of [
+    ['reading', JSON.parse(read('reading.json')).pageProps.reading],
+    ['industry-watch', industry]
+  ]) {
+    const html = read(slug + '.html').split('<script id="__NEXT_DATA__"')[0]
+    const href = local('/' + slug + '/feed')
+    assert(html.includes('href="https://www.yonghaigong.top' + href + '"'))
+    assert(html.includes('href="' + href + '"'))
+    const anchors = new Set()
+    for (const { anchor } of issues) {
+      assert.match(anchor, /^issue-[0-9a-f]{12}$/)
+      assert(!anchors.has(anchor))
+      anchors.add(anchor)
+      assert(html.includes('id="' + anchor + '"'))
+      assert(html.includes('href="#' + anchor + '"'))
+    }
+  }
   let equations = 0
   let figures = 0
   const expectedImages = Object.values(archive)
@@ -163,7 +180,10 @@ for (const lang of ['en', 'zh']) {
         const normalized = zh ? url.replace(/^\/zh(?=\/|$)/, '') || '/' : url
         assert(
           url === other(path) ||
-            ((paths.has(normalized) || normalized === '/feed') &&
+            ((paths.has(normalized) ||
+              ['/feed', '/reading/feed', '/industry-watch/feed'].includes(
+                normalized
+              )) &&
               url === local(normalized)),
           lang + ' ' + slug + ' ' + url
         )

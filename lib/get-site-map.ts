@@ -238,6 +238,7 @@ function directory() {
 
 function localIssue(issue: Issue, zh: boolean): Issue {
   return {
+    anchor: issue.anchor,
     date: issue.date,
     title: zh ? issue.zhTitle || issue.title : issue.title,
     intro: zh ? issue.zhIntro || issue.intro : issue.intro,

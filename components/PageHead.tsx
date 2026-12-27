@@ -51,6 +51,14 @@ export function PageHead({
         href={host + localPath('/feed', zh)}
         title={site.name}
       />
+      {(pageId === 'reading' || pageId === 'industry-watch') && (
+        <link
+          rel='alternate'
+          type='application/rss+xml'
+          href={canonical + '/feed'}
+          title={name}
+        />
+      )}
       <meta property='og:type' content={article ? 'article' : 'website'} />
       <meta property='og:site_name' content={site.name} />
       <meta property='og:url' content={canonical} />

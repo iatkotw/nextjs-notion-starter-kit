@@ -1514,3 +1514,36 @@ html:lang(zh) .post-list a {
     flex: none;
   }
 }
+
+.feed-heading,
+.issue-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+.feed-heading .section-rss {
+  gap: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 6px 0;
+}
+.reading-issue .issue-link {
+  width: fit-content;
+  gap: 8px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+.issue-link:hover time {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.reading-issue:target {
+  border-color: var(--accent);
+}
+@media (max-width: 760px) {
+  .feed-heading {
+    justify-content: space-between;
+    gap: 4px 10px;
+  }
+}

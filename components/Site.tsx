@@ -57,8 +57,14 @@ function LanguageSwitch() {
   const { locale, asPath } = useRouter()
   const restore = React.useRef<() => void>(null)
   React.useLayoutEffect(() => {
-    restore.current?.()
+    const align = restore.current
     restore.current = null
+    if (!align) return
+    // Next updates the document language after rendering. Recheck once the
+    // newly active fonts and line heights are applied.
+    align()
+    const frame = requestAnimationFrame(align)
+    return () => cancelAnimationFrame(frame)
   }, [locale])
   return (
     <div

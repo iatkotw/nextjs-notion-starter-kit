@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
-import { useChinese } from '@/lib/locale'
+import { localPath, useChinese } from '@/lib/locale'
 import type { Issue } from '@/lib/publication'
 import { formatDate } from '@/lib/writing'
 
@@ -70,7 +70,19 @@ export function ReadingList({
       )}
       <header className='reading-intro'>
         <div>
-          <h1>{title}</h1>
+          <div className='feed-heading'>
+            <h1>{title}</h1>
+            <a
+              className='text-link section-rss'
+              aria-label={zh ? '订阅' + title : 'Subscribe to ' + title}
+              href={localPath(
+                watch ? '/industry-watch/feed' : '/reading/feed',
+                zh
+              )}
+            >
+              <Icon name='rss' size={14} /> RSS
+            </a>
+          </div>
           <p className='lede'>
             {watch
               ? zh
@@ -109,9 +121,16 @@ export function ReadingList({
           : 'papers'}
       </span>
       {filtered.map((issue) => (
-        <section key={issue.date + issue.title} className='reading-issue'>
+        <section id={issue.anchor} key={issue.anchor} className='reading-issue'>
           <header>
-            <time dateTime={issue.date}>{formatDate(issue.date, zh)}</time>
+            <a
+              href={'#' + issue.anchor}
+              className='issue-link'
+              aria-label={(zh ? '本期链接 · ' : 'Permalink · ') + issue.title}
+            >
+              <time dateTime={issue.date}>{formatDate(issue.date, zh)}</time>
+              <span aria-hidden='true'>#</span>
+            </a>
             <h2>{issue.title}</h2>
             {issue.intro && <p>{issue.intro}</p>}
           </header>

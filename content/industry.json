@@ -1,5 +1,22 @@
 [
   {
+    "anchor": "issue-eadc56f23055",
+    "date": "2026-12-25",
+    "title": "Image search changes the agent’s tool contract",
+    "zhTitle": "图像搜索改变了 Agent 的工具接口",
+    "intro": "",
+    "papers": [
+      {
+        "label": "DeepSeek Search API",
+        "by": "DeepSeek",
+        "url": "https://api-docs.deepseek.com/guides/search/",
+        "text": "DeepSeek added text-to-image and image-to-image search. A text search returns a string for each result’s content, while image search can mix text and images in an array. Test an agent harness with three cases before enabling the tool. Can it preserve the order of mixed results, handle an empty list and distinguish an invalid image from a search with no matches?",
+        "zhText": "DeepSeek 新增以文搜图和以图搜图。文字搜索的结果正文是字符串，图像搜索则可在数组里交替返回文字和图片。接入 Agent 之前，先用三种情况检查 Harness。图文交替时能否保留顺序？空结果能否正常结束？能否把输入图片无效和搜索无匹配区分开？"
+      }
+    ]
+  },
+  {
+    "anchor": "issue-fda90da74147",
     "date": "2026-12-23",
     "title": "Looped layers change the KV budget",
     "zhTitle": "循环层改变了 KV 预算",
@@ -15,6 +32,7 @@
     ]
   },
   {
+    "anchor": "issue-e3942f5d5396",
     "date": "2026-12-21",
     "title": "Route individual turns of an agent session",
     "zhTitle": "按 Agent 的每轮任务选择模型",
@@ -30,6 +48,7 @@
     ]
   },
   {
+    "anchor": "issue-cf2abbdc3e4b",
     "date": "2026-12-18",
     "title": "Dynamo moves next to the inference engine",
     "zhTitle": "Dynamo 与推理引擎分容器部署",
@@ -45,6 +64,7 @@
     ]
   },
   {
+    "anchor": "issue-fcb4f509ddf0",
     "date": "2026-12-18",
     "title": "Measure cost per completed workflow",
     "zhTitle": "用完整工作流衡量模型成本",
@@ -60,6 +80,7 @@
     ]
   },
   {
+    "anchor": "issue-e74fa7798e74",
     "date": "2026-12-15",
     "title": "How far can a research team parallelize?",
     "zhTitle": "研究型 Agent 团队能并行到什么程度？",
@@ -75,6 +96,7 @@
     ]
   },
   {
+    "anchor": "issue-ca8482487c4a",
     "date": "2026-12-11",
     "title": "Budget time for longer agent runs",
     "zhTitle": "给长时间运行的 Agent 设定预算",
@@ -90,6 +112,7 @@
     ]
   },
   {
+    "anchor": "issue-ff875ddeca63",
     "date": "2026-12-04",
     "title": "One router for SGLang v1",
     "zhTitle": "SGLang v1 统一路由组件",
@@ -105,6 +128,7 @@
     ]
   },
   {
+    "anchor": "issue-c578e74a1083",
     "date": "2026-09-10",
     "title": "A smaller cache at two memory tiers",
     "zhTitle": "分开看显存与固态存储的 KV 压缩",

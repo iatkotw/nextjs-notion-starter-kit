@@ -11,6 +11,7 @@ export type Paper = {
   zhText?: string
 }
 export type Issue = {
+  anchor: string
   date: string
   title: string
   intro: string
@@ -243,6 +244,8 @@ export function parseReading(blocks: Block[]): Issue[] {
     if (head) {
       const [title, zhTitle] = head.label.split(/\s+\|\s+/, 2)
       issue = {
+        // A title, date or language change keeps the original Notion heading ID.
+        anchor: 'issue-' + b.id.replaceAll('-', '').slice(-12),
         date: head.date,
         title,
         ...(zhTitle ? { zhTitle } : {}),
