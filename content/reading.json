@@ -1,0 +1,45 @@
+[
+  {
+    "date": "2026-12-27",
+    "title": "When does a cache hit actually help?",
+    "intro": "Imagine two requests that share a document. The first starts with it. The second puts a question before it. Can both use the same keys and values? These six papers separate the cost of storing a block, the time it takes to deliver it and the effect of changing its context.",
+    "papers": [
+      {
+        "label": "Grouped-query attention",
+        "by": "Ainslie et al. · 2023",
+        "url": "https://arxiv.org/abs/2305.13245",
+        "text": "Start with the size of a token. Several query heads can share the same key and value projections. When estimating a transfer, count the KV heads. Counting every query head charges the network for copies it never sends."
+      },
+      {
+        "label": "PagedAttention",
+        "by": "Kwon et al. · 2023",
+        "url": "https://arxiv.org/abs/2309.06180",
+        "text": "A growing sequence can occupy separate physical blocks. Draw two requests that branch after the same prompt and mark the blocks they share. Then ask how much extra memory each new token requires at a block boundary."
+      },
+      {
+        "label": "Sarathi-Serve",
+        "by": "Agrawal et al. · 2024",
+        "url": "https://arxiv.org/abs/2403.02310",
+        "text": "A long prefill can keep a streaming request waiting for its next token. Sarathi-Serve divides the prompt into chunks so decoding can continue. Compare the longest pause in a response with the time it takes a new request to start."
+      },
+      {
+        "label": "DistServe",
+        "by": "Zhong et al. · 2024",
+        "url": "https://arxiv.org/abs/2401.09670",
+        "text": "Separate GPUs can process prompts and generate tokens independently, but the KV state has to cross the link. Take the payload from the first paper, divide it by the available bandwidth and check how much of the time budget remains."
+      },
+      {
+        "label": "CacheBlend",
+        "by": "Yao et al. · 2024",
+        "url": "https://arxiv.org/abs/2405.16444",
+        "text": "Move a retrieved document behind another passage. Its text stays the same while the context that shaped its hidden states changes. CacheBlend selectively recomputes tokens to repair the reused cache. Compare answer quality with full prefill at the same document order."
+      },
+      {
+        "label": "SurroKV",
+        "by": "Zhong et al. · 2026 · Preprint",
+        "url": "https://arxiv.org/abs/2612.32638",
+        "text": "What if preparation starts before the request arrives? SurroKV places a fixed surrogate context before each chunk during cache construction, then discards the surrogate. Hold the online recomputation budget fixed to isolate what changed during preparation."
+      }
+    ]
+  }
+]

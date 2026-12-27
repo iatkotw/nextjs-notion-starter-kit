@@ -303,7 +303,7 @@ export function Exercise({ slug }: { slug: string }) {
   }[slug]
   if (!Widget) return null
   return (
-    <section className='exercise' aria-label='Interactive example'>
+    <section id='example' className='exercise' aria-label='Interactive example'>
       <div className='exercise-label'>
         Worked example
         <button type='button' onClick={reset}>

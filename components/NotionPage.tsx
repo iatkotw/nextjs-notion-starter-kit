@@ -13,6 +13,12 @@ import { useDarkMode } from '@/lib/use-dark-mode'
 import { type Entry, findEntry } from '@/lib/writing'
 
 import { Code } from './Code'
+import { Exercise } from './Exercise'
+
+// Only the four reviewed local widgets can be inserted by publication.ts.
+function Example({ block }: { block: Block }) {
+  return <Exercise slug={getTextContent(block.properties?.title)} />
+}
 
 // Render expressions into the static HTML as well as on client transitions.
 function Equation({
@@ -68,7 +74,7 @@ export function NotionPage({
   return (
     <NotionRenderer
       recordMap={recordMap}
-      components={{ Code, Collection, Equation }}
+      components={{ Code, Collection, Equation, Button: Example }}
       rootPageId={rootNotionPageId}
       rootDomain={site.domain}
       fullPage={false}

@@ -1,8 +1,8 @@
 import { siteConfig } from './lib/site-config'
 
 export default siteConfig({
-  // the site's root Notion page (required)
-  rootNotionPageId: '62961c9bfc7d44729c100e8d09aaf458',
+  // Only direct child pages of the dedicated public publishing directory.
+  rootNotionPageId: '443ad269520a802ebb8ce9ebc58497b1',
 
   // if you want to restrict pages to a single notion workspace (optional)
   // (this should be a Notion ID; see the docs for how to extract this)

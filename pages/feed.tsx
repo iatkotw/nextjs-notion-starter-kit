@@ -12,7 +12,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     site_url: host,
     feed_url: host + '/feed',
     language,
-    ttl: 60
+    ttl: 1
   })
   const { entries } = await getSiteMap()
   for (const entry of entries) {
@@ -27,7 +27,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   }
   res.setHeader(
     'Cache-Control',
-    'public, s-maxage=3600, stale-while-revalidate=3600'
+    'public, s-maxage=60, stale-while-revalidate=60'
   )
   res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8')
   res.end(feed.xml({ indent: true }))

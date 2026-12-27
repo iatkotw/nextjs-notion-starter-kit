@@ -3,6 +3,8 @@ export type Group = 'Blog' | 'Research' | 'Courses' | 'Commands' | 'Pages'
 export type Entry = {
   slug: string
   id?: string
+  legacyId?: string
+  subject?: string
   title: string
   description: string
   tags: string[]
@@ -75,15 +77,26 @@ export function matches(entry: Entry, text: string) {
 }
 
 export function findEntry(entries: Entry[], id: string) {
-  return entries.find(
-    (item) =>
-      item.slug === id ||
-      (item.id && item.id.replace(/-/g, '') === id.replace(/-/g, ''))
+  const clean = id.replace(/-/g, '').toLowerCase()
+  return (
+    entries.find((item) => item.slug === id) ||
+    entries.find(
+      (item) =>
+        [item.id, item.legacyId].some(
+          (value) => value && value.replace(/-/g, '') === clean
+        ) ||
+        (item.group === 'Blog' &&
+          item.id &&
+          /-[a-f0-9]{12}$/.test(item.slug) &&
+          id.endsWith(item.slug.slice(-13)))
+    )
   )
 }
 
 export function topic(entry: Entry) {
+  if (entry.slug === 'reading') return 'Reading'
   if (entry.group !== 'Blog') return entry.group
+  if (entry.subject) return entry.subject
   if (entry.tags.includes('Federated learning')) return 'Federated learning'
   if (entry.tags.includes('Optimization')) return 'Optimization'
   if (entry.tags.includes('Probability')) return 'Probability'

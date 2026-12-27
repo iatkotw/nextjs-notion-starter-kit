@@ -2,17 +2,28 @@ import Link from 'next/link'
 
 import { Icon } from '@/components/Icons'
 import { PageHead } from '@/components/PageHead'
+import { ReadingPreview } from '@/components/ReadingList'
 import { ContactLinks, Site } from '@/components/Site'
 import { Highlights, PostList } from '@/components/Writing'
 import { getSiteMap } from '@/lib/get-site-map'
+import { type Issue, refreshSeconds } from '@/lib/publication'
 import type { Entry } from '@/lib/writing'
 
 export async function getStaticProps() {
-  const { entries } = await getSiteMap()
-  return { props: { entries }, revalidate: 300 }
+  const { entries, reading } = await getSiteMap()
+  return {
+    props: { entries, latest: reading[0] || null },
+    revalidate: refreshSeconds
+  }
 }
 
-export default function Home({ entries }: { entries: Entry[] }) {
+export default function Home({
+  entries,
+  latest
+}: {
+  entries: Entry[]
+  latest: Issue | null
+}) {
   const posts = entries.filter((item) => item.group === 'Blog')
   return (
     <Site entries={entries} active='/'>
@@ -48,6 +59,7 @@ export default function Home({ entries }: { entries: Entry[] }) {
           </div>
           <Highlights items={posts.slice(0, 3)} />
         </section>
+        {latest && <ReadingPreview issue={latest} />}
         {posts.length > 3 && (
           <section className='older' aria-labelledby='older'>
             <div className='section-heading'>

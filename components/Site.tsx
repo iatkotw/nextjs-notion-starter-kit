@@ -11,6 +11,7 @@ import { Icon } from './Icons'
 const links = [
   ['/', 'Home'],
   ['/blog', 'Blog'],
+  ['/reading', 'Reading'],
   ['/notes', 'Notes'],
   ['/about', 'About'],
   ['/contact', 'Contact']
@@ -208,17 +209,23 @@ export function Site({
             id='nav'
             aria-label='Main'
           >
-            {links.map(([path, text]) => (
-              <Link
-                key={path}
-                href={path}
-                prefetch={false}
-                aria-current={active === path ? 'page' : undefined}
-                onClick={() => setMenu(false)}
-              >
-                {text}
-              </Link>
-            ))}
+            {links
+              .filter(
+                ([path]) =>
+                  path !== '/reading' ||
+                  entries.some((e) => e.slug === 'reading')
+              )
+              .map(([path, text]) => (
+                <Link
+                  key={path}
+                  href={path}
+                  prefetch={false}
+                  aria-current={active === path ? 'page' : undefined}
+                  onClick={() => setMenu(false)}
+                >
+                  {text}
+                </Link>
+              ))}
           </nav>
           <div className='tools'>
             <Search entries={entries} />

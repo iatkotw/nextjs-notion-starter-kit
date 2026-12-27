@@ -1,48 +1,43 @@
 # Yonghai Gong
 
-[个人主页](https://www.yonghaigong.top/) · [博客](https://www.yonghaigong.top/blog) · [笔记](https://www.yonghaigong.top/notes) · [RSS](https://www.yonghaigong.top/feed)
+[个人主页](https://www.yonghaigong.top/) · [博客](https://www.yonghaigong.top/blog) · [阅读](https://www.yonghaigong.top/reading) · [笔记](https://www.yonghaigong.top/notes) · [RSS](https://www.yonghaigong.top/feed)
 
-网站使用 Next.js Pages Router、React、TypeScript、react-notion-x 和 KaTeX。内容围绕大模型推理、联邦学习和分布式优化。保留旧站英文文章的原始短链接，也支持用原 Notion 页面 ID 访问。
+## 直接在 Notion 发文
 
-## 编辑内容
+打开 [网站发布](https://app.notion.com/p/443ad269520a802ebb8ce9ebc58497b1)。这个目录和它继承权限的子页面，持有链接的人都能查看。**草稿、私人笔记、实验记录和未公开的研究始终放在这个目录之外。** 在私人页面完成撰写与审核，确认可以公开后再把文章移到这里。不要在公开页面添加私人子页面、附件或分享链接。
 
-| 要改的内容 | 对应文件 |
-| --- | --- |
-| 姓名、域名、GitHub 和 Notion 首页 | [site.config.ts](site.config.ts) |
-| 首页简介和版式 | [pages/index.tsx](pages/index.tsx)、[styles/site.css](styles/site.css) |
-| 论文、联系方式、笔记目录 | [components/Profile.tsx](components/Profile.tsx)、[lib/writing.ts](lib/writing.ts) |
-| 文章正文 | [content/posts](content/posts) |
-| 文章目录、发布日期、主题和封面 | [lib/writing.ts](lib/writing.ts)、[public/art](public/art) |
-| 交互算例与测试 | [components/Exercise.tsx](components/Exercise.tsx)、[lib/examples.ts](lib/examples.ts)、[tests](tests) |
+- 修改已有博客时，直接编辑目录中的对应页面。文章标题、第一行日期与主题、紧接着的引用块摘要、正文均可编辑。迁移时的文章按页面 ID 保留网址。请在原页修改，删除后重新创建会产生新 ID。
+- 发新文章时，使用目录的直属子页面。可把第一行普通文本写成 `2026-12-27 · KV cache management`，第二块用 Notion 的「引用」填写摘要，接着写正文。未填写时，网站采用页面创建日（北京时间），并在可用时取首段作摘要。新文章网址附带短 ID，改名后旧网址仍可跳转。未来日期只影响个人站的列表，无法隐藏公开的 Notion 页面。
+- 用 Notion 标题、公式、列表、表格、图片和代码块编辑。导入的公式保留可编辑 LaTeX，行内公式用行内代码包裹 `$x$`，独立公式用单独一段 `$$x^2$$`。也支持 Notion 原生公式。四篇带算例的文章请保留指向该篇 `#example` 的独立链接，网站会在这里插入本地交互组件。
+- 网站按访问触发增量更新。上次生成约一分钟后的第一次访问会触发后台刷新，仍可能看到旧版。稍后再刷新，检查文章、首页和 RSS。改正文不需要修改 GitHub 或手动部署。Notion 服务临时出错时，已生成的静态页可继续使用。
+- 下架时将页面移出发布目录并在 Notion 里确认已改回仅限受邀者、关闭其他公开链接。网站重新生成后不再列出被移走的博客。需要紧急下架时一并清除部署缓存，并检查旧仓库、离线副本、历史版本及搜索引擎的缓存。网站隐藏条目不会更改 Notion 自身的公开权限。
 
-新增文章时在 `content/posts` 新建一个 Markdown 文件，在 `newArticles` 增加同名的 `slug`，日期用 `YYYY-MM-DD`。正文从导语开始，二级标题自动进入目录。公式使用 `$...$` 和 `$$...$$`。只有注册了交互组件的文章才需要 `<!-- interactive -->`。发布后检查首页、站内搜索和 RSS。
+## 阅读导读
 
-## Notion 与公开内容归档
+编辑 [Reading](https://app.notion.com/p/Reading-443ad269520a81c69f01e81298e07f75)。每组使用一个二级标题，例如 `2026-12-27 · When does a cache hit actually help?`。下一段概述阅读问题。每份资料用两个普通段落，第一段以带原文超链接的论文简称开头，后接 ` · 作者 · 年份`，第二段写导读。可在页面末尾追加，网站按日期倒序排列，按链接和 arXiv 编号去重。
 
-- 网站通过公开接口尝试读取原首页的 Blog Posts 数据库。只有勾选 Public 且已到 Published 日期的文章才进入在线列表。站点使用五分钟的增量静态再生成周期，更新由访问触发。登录个人电脑的 Notion 客户端不会为部署服务器提供访问权限。
-- 公开接口不可用时，网站使用 [content/archive.json](content/archive.json) 和 [本地插图](public/figures)。归档只保存旧网站公开过的条目。图文沿用原文章的块 ID，部分截图公式已转录为可排版的数学表达式。不要将完整的 Notion 导出包、私有页面、令牌或登录信息放入仓库。
-- Gumbel-Softmax 和三页原本空白的笔记使用本地补充稿。公开接口能读到实际 Notion 正文后，阅读页优先使用原文。新增的三篇专题文章由 Git 管理。首页、About 和 Contact 也由 Git 管理。
-- **下架归档文章时**，请同时从归档中移除条目、独占的插图、本地补充稿及引用链接，检查对应的 Notion 可见性后重新部署。仅修改 Notion 勾选状态不会删除公开 Git 历史或已有的回退内容。
-- 若公开读取中断，修改本地稿件并部署即可更新对应内容。部署不需要 Notion 登录凭据。用 `NOTION_OFFLINE=1` 可以明确选择只读仓库内容。
+只允许公开论文、官方技术文档或已经公开的项目资料。核对原始出处、日期和版本，使用自己的文字说明问题、机制与局限。不要复制私人知识库内容、会话、内部链接或尚未发表的想法和数据。
 
-## 本地开发和检查
+## 实现与本地验证
 
-推荐用 Node.js 24 和 Yarn Classic 1.22.22。
+网站使用 Next.js、React、TypeScript、react-notion-x 和 KaTeX。生产环境匿名读取 [site.config.ts](site.config.ts) 中的专用目录，仅接受公开的直属页面。正文提取只处理文章自身可展示的块，过滤数据库、关联页面、同步块、用户与权限字段。服务器不用读取个人电脑或浏览器登录状态。
+
+- [content/published.json](content/published.json) 保存迁移页面和固定路径的对应关系。新博客由目录自动发现。
+- [content/archive.json](content/archive.json) 与 [图像](public/figures) 保留旧站公开内容。原有学习笔记、个人简介和联系方式由仓库管理。旧的 Notion 首页没有接入。
+- [content/posts](content/posts) 和 [content/reading.json](content/reading.json) 保存离线构建样例。只有显式设置 `NOTION_OFFLINE=1` 时才用它们构建博客和阅读页。线上不会用旧稿覆盖 Notion 的修改或重新发布已下架的文章。
+- [lib/publication.ts](lib/publication.ts) 负责解析，[components/Exercise.tsx](components/Exercise.tsx) 和 [lib/examples.ts](lib/examples.ts) 提供交互算例。页面样式见 [styles/site.css](styles/site.css) 与 [styles/reader.css](styles/reader.css)。
+
+推荐 Node.js 24 和 Yarn Classic 1.22.22。
 
 ```sh
 yarn install --frozen-lockfile
-yarn dev
-```
-
-提交前，在独立终端运行下列命令。离线构建用于检验原站存档能否独立工作。
-
-```sh
 yarn test
 NOTION_OFFLINE=1 yarn build
 yarn verify
+yarn build
 yarn start
 ```
 
-`yarn test` 检查类型、代码规范、格式和交互算例。`yarn verify` 读取构建后的 HTML，逐页核验链接、目录、主标题、公式和图片。部署时不指定离线变量，就会同时尝试公开 Notion 数据源。
+离线构建用于复查历史内容、内部链接、图像与交互组件。连接 Notion 的构建用于检查当前发布内容。勿提交 Notion 完整导出包、会话信息或密钥。
 
 站点基于 Travis Fischer 的 [Next.js Notion Starter Kit](https://github.com/transitive-bullshit/nextjs-notion-starter-kit) 开发。原模板保留 [MIT 许可](license)。文章、引用论文及配图的权利归各自权利人。

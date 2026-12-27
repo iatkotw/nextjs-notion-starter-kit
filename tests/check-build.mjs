@@ -7,9 +7,33 @@ import { join } from 'node:path'
 const root = '.next/server/pages'
 const read = (file) => readFileSync(join(root, file), 'utf8')
 const archive = JSON.parse(readFileSync('content/archive.json', 'utf8'))
+const published = JSON.parse(readFileSync('content/published.json', 'utf8'))
 const { entries } = JSON.parse(read('index.json')).pageProps
 const paths = new Set(['/', '/blog', ...entries.map(({ slug }) => '/' + slug)])
 const assets = new Set()
+const widgets = new Set([
+  'efficient-llm-inference-episode-2',
+  'fedavg-client-drift',
+  'consensus-admm',
+  'gumbel-softmax'
+])
+const directory = entries.filter(
+  (e) => e.group === 'Blog' || e.slug === 'reading'
+)
+for (const item of directory)
+  if (Object.hasOwn(published, item.slug))
+    assert.equal(published[item.slug], item.id)
+const issues = JSON.parse(read('reading.json')).pageProps.reading
+assert(issues.length && issues.every((issue) => issue.papers.length))
+for (const issue of issues)
+  for (const paper of issue.papers) {
+    assert(paper.label && paper.text && /^https?:\/\//.test(paper.url))
+    assert(
+      !/gemini\.google\.com|notebooklm\.google\.com|app\.notion\.com/i.test(
+        paper.url
+      )
+    )
+  }
 let equations = 0
 let figures = 0
 const expectedImages = Object.values(archive)
@@ -38,6 +62,18 @@ for (const path of paths) {
     !html.includes('app.notion.com/image/%2Ffigures'),
     slug + ' proxies a local image'
   )
+  const rendered = JSON.parse(read(slug + '.json')).pageProps
+  assert.doesNotMatch(
+    JSON.stringify(rendered),
+    /"(?:created_by_id|last_edited_by_id|permissions|notion_user|space_id|signed_urls)"\s*:/,
+    slug + ' has unfiltered fields'
+  )
+  if (widgets.has(slug))
+    assert.equal(
+      (html.match(/id="example"/g) || []).length,
+      1,
+      slug + ' needs one local exercise'
+    )
   const count = (html.match(/class="katex"/g) || []).length
   equations += count
   const blocks = archive[slug]?.blocks || []

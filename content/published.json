@@ -1,0 +1,16 @@
+{
+  "efficient-llm-inference-episode-2": "443ad269-520a-81e3-bd75-de114489563d",
+  "fedavg-client-drift": "443ad269-520a-81ac-b150-d38e62208d42",
+  "consensus-admm": "443ad269-520a-814f-b427-f2406451bc1e",
+  "meta-llama-family": "443ad269-520a-81e2-803d-f299c6ea845c",
+  "gumbel-softmax": "443ad269-520a-8166-bddf-e5f725459119",
+  "efficient-llm-inference-episode-1": "443ad269-520a-816a-bd07-dcb5f26d01a3",
+  "online-softmax": "443ad269-520a-818f-891e-e04246376638",
+  "overview-of-large-model-lightweighting-techniques": "443ad269-520a-8195-8daa-fc6d0040b41c",
+  "model-context-protocol-mcp": "443ad269-520a-8165-97f3-eed4e1fa36d7",
+  "understanding-transformerkv-cache": "443ad269-520a-8144-a850-ccd21cd3a2d9",
+  "understanding-transformerstatistics": "443ad269-520a-81c2-946e-d93c4675224d",
+  "understanding-transformer": "443ad269-520a-8117-9975-cb7d2e871f0d",
+  "operator": "443ad269-520a-818d-9667-c8afb0197051",
+  "reading": "443ad269-520a-81c6-9f01-e81298e07f75"
+}

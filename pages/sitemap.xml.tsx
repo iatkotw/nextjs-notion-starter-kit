@@ -8,7 +8,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   const urls = ['', 'blog', ...entries.map((entry) => entry.slug)]
   res.setHeader(
     'Cache-Control',
-    'public, s-maxage=3600, stale-while-revalidate=3600'
+    'public, s-maxage=60, stale-while-revalidate=60'
   )
   res.setHeader('Content-Type', 'application/xml; charset=utf-8')
   res.end(
