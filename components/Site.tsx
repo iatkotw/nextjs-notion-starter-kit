@@ -28,7 +28,9 @@ function landmarks() {
     )
   )
 }
-function capturePosition() {
+function capturePosition(fragment: string) {
+  if (fragment.startsWith('#issue-'))
+    return () => document.getElementById(fragment.slice(1))?.scrollIntoView()
   if (window.scrollY < 80) return null
   const nodes = landmarks()
   const axis = window.innerHeight * 0.32
@@ -55,7 +57,21 @@ function capturePosition() {
 
 function LanguageSwitch() {
   const { locale, asPath } = useRouter()
+  // Native links between issues update location.hash without notifying
+  // the Next router. Take the fragment from the browser after hydration.
+  const [fragment, setFragment] = React.useState('')
   const restore = React.useRef<() => void>(null)
+  React.useEffect(() => {
+    function syncFragment() {
+      const hash = window.location.hash
+      setFragment(
+        /^#(?:issue-[a-f0-9]{12}|example|section-\d+)$/.test(hash) ? hash : ''
+      )
+    }
+    syncFragment()
+    window.addEventListener('hashchange', syncFragment)
+    return () => window.removeEventListener('hashchange', syncFragment)
+  }, [asPath, locale])
   React.useLayoutEffect(() => {
     const align = restore.current
     restore.current = null
@@ -78,14 +94,14 @@ function LanguageSwitch() {
           lang={lang}
           hrefLang={lang}
           locale={lang}
-          href={asPath.replace(/#[a-f0-9]{32}$/i, '')}
+          href={asPath.split('#')[0] + fragment}
           prefetch={false}
           scroll={false}
           aria-current={locale === lang ? 'true' : undefined}
           aria-label={lang === 'en' ? 'English' : '中文'}
           onClick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-            restore.current = lang !== locale ? capturePosition() : null
+            restore.current = lang !== locale ? capturePosition(fragment) : null
             try {
               window.localStorage.setItem('preferredLanguage', lang)
             } catch {
