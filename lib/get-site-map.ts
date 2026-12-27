@@ -2,18 +2,22 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Block } from 'notion-types'
 
+import sample from '../content/appearance.json'
 import offlineWatch from '../content/industry.json'
 import library from '../content/library.json'
 import published from '../content/published.json'
 import offlineReading from '../content/reading.json'
 import series from '../content/series.json'
+import website from '../content/website.json'
 import zhEntries from '../content/zh/entries.json'
+import { type Appearance, appearance } from './appearance'
 import { building, prepareBuild, publicIndex } from './public-notion'
 import {
   type Issue,
   isChild,
   parseReading,
   plain,
+  publicBlocks,
   publishedEntry
 } from './publication'
 import { topics, topicsEntry, trackTitle } from './topics'
@@ -24,10 +28,38 @@ export const archive: Archive = JSON.parse(
   readFileSync(join(process.cwd(), 'content/archive.json'), 'utf8')
 )
 export type Directory = {
+  copy: Appearance
   entries: Entry[]
   connected: boolean
   reading: Issue[]
   industry: Issue[]
+}
+
+type Snapshot = Omit<Directory, 'copy'> & {
+  copy: { en: Appearance; zh: Appearance }
+  available: Set<string>
+}
+
+function siteContent(
+  lang: 'en' | 'zh',
+  pages: Map<string, Block>,
+  records: Map<string, Block>
+) {
+  const edition = website[lang]
+  function content(key: 'home' | 'contact' | 'about' | 'sections') {
+    const root = pages.get(edition[key])
+    return root ? publicBlocks(root, records, key, lang === 'zh') : []
+  }
+  return appearance(
+    edition.fields,
+    {
+      home: content('home'),
+      about: content('about'),
+      contact: content('contact'),
+      sections: content('sections')
+    },
+    topics.map((t) => t.slug)
+  )
 }
 
 export const supplements = new Map([
@@ -119,9 +151,13 @@ function guideEntry(
   }
 }
 
-async function loadDirectory(): Promise<Directory> {
+async function loadDirectory(): Promise<Snapshot> {
+  let copy: Snapshot['copy'] = sample
+  let available = new Set<string>()
   const connected = process.env.NOTION_OFFLINE !== '1'
-  const entries = [...kept]
+  const entries = connected
+    ? kept.filter((e) => e.group === 'Pages')
+    : [...kept]
   let reading: Issue[] = []
   let industry: Issue[] = []
   let showWatch = false
@@ -139,11 +175,30 @@ async function loadDirectory(): Promise<Directory> {
     reading = offlineReading
     entries.push(readingEntry(reading, 'Reading'))
   } else {
-    const { pages, libraryPages, records, accessible } = await publicIndex(
-      published.reading
-    )
+    const { pages, libraryPages, visualPages, records, accessible } =
+      await publicIndex(published.reading)
     if (!accessible)
       console.warn('The Notion publishing directory is no longer public.')
+    copy = {
+      en: siteContent('en', visualPages, records),
+      zh: siteContent('zh', visualPages, records)
+    }
+    available = new Set(visualPages.keys())
+    for (const note of kept) {
+      if (note.group === 'Pages') continue
+      const page = visualPages.get(website.en.items[note.slug])
+      if (!page?.content?.length || !plain(page)) continue
+      const translation = visualPages.get(website.zh.items[note.slug])
+      entries.push({
+        ...note,
+        id: page.id,
+        legacyId: note.id,
+        title: plain(page),
+        ...(translation?.content?.length && plain(translation)
+          ? { translationId: translation.id, zhTitle: plain(translation) }
+          : {})
+      })
+    }
     const reviewed = new Map<string, Block>(
       libraryPages.map((p) => [p.id, p] as const)
     )
@@ -185,7 +240,7 @@ async function loadDirectory(): Promise<Directory> {
     await prepareBuild(
       records,
       entries
-        .filter((e) => e.group === 'Blog' || e.group === 'Guide')
+        .filter((e) => e.group !== 'Pages')
         .flatMap((e) => [e.id, e.translationId].filter(Boolean))
     )
   }
@@ -219,16 +274,26 @@ async function loadDirectory(): Promise<Directory> {
       (b.date || '').localeCompare(a.date || '') ||
       (order.get(a.slug) ?? -1) - (order.get(b.slug) ?? -1)
   )
-  return { entries, connected, reading, industry }
+  return { entries, connected, reading, industry, copy, available }
 }
 
 // Coalesce concurrent pre-renders without extending the page's ISR window.
 // Reject transient errors so Next keeps the last successful revalidation.
-let cache: { expires: number; promise: Promise<Directory> }
-function directory() {
-  if (!cache || cache.expires < Date.now()) {
+export type ReadMode = 'site' | 'browse' | 'refresh'
+let cache: { loaded: number; promise: Promise<Snapshot> }
+function directory(mode: ReadMode) {
+  // Ordinary preview navigation reuses a recent public index. Refresh and
+  // returning from the editor request a fresh one, coalescing double clicks.
+  const maxAge = building
+    ? 180000
+    : mode === 'refresh'
+    ? 2000
+    : mode === 'browse'
+    ? 45000
+    : 10000
+  if (!cache || Date.now() - cache.loaded > maxAge) {
     const promise = loadDirectory()
-    cache = { expires: Date.now() + (building ? 180000 : 10000), promise }
+    cache = { loaded: Date.now(), promise }
     promise.catch(() => {
       if (cache?.promise === promise) cache = undefined
     })
@@ -251,28 +316,57 @@ function localIssue(issue: Issue, zh: boolean): Issue {
   }
 }
 
-export async function getSiteMap(locale = 'en'): Promise<Directory> {
-  const { connected, entries, reading, industry } = await directory()
+export async function getSiteMap(
+  locale = 'en',
+  mode: ReadMode = 'site'
+): Promise<Directory> {
+  const {
+    connected,
+    entries,
+    reading,
+    industry,
+    copy: editions,
+    available
+  } = await directory(mode)
   const zh = locale === 'zh'
+  const lang = zh ? 'zh' : 'en'
+  const copy = editions[lang]
   return {
     connected,
-    entries: entries.map((item) => {
-      const { zhTitle, zhDescription, ...rest } = item
-      if (!zh) return rest
-      const local =
-        (!connected || item.group !== 'Blog') &&
-        Object.hasOwn(zhEntries, item.slug)
-          ? zhEntries[item.slug]
-          : null
-      const title = zhTitle || local?.[0]
-      if (!title) return { ...rest, originalOnly: true }
-      return {
-        ...rest,
-        originalTitle: item.title,
-        title,
-        description: zhDescription || local?.[1] || item.description
-      }
-    }),
+    copy,
+    entries: entries
+      .filter(
+        (item) =>
+          !connected ||
+          !['about', 'contact'].includes(item.slug) ||
+          available.has(website[lang][item.slug])
+      )
+      .map((item) => {
+        const { zhTitle, zhDescription, ...rest } = item
+        const section = copy.sections[item.slug]
+        if (section && Object.hasOwn(copy.sections, item.slug)) {
+          return {
+            ...rest,
+            ...(zh ? { originalTitle: item.title } : {}),
+            title: section.title || (zh && zhTitle) || item.title,
+            description: section.description
+          }
+        }
+        if (!zh) return rest
+        const local =
+          (!connected || item.group === 'Pages' || !!item.translationId) &&
+          Object.hasOwn(zhEntries, item.slug)
+            ? zhEntries[item.slug]
+            : null
+        const title = zhTitle || local?.[0]
+        if (!title) return { ...rest, originalOnly: true }
+        return {
+          ...rest,
+          originalTitle: item.title,
+          title,
+          description: zhDescription || local?.[1] || item.description
+        }
+      }),
     reading: reading.map((i) => localIssue(i, zh)),
     industry: industry.map((i) => localIssue(i, zh))
   }

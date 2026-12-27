@@ -2,12 +2,12 @@ import * as React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 
-import { github } from '@/lib/config'
 import { localPath, topicName, useChinese } from '@/lib/locale'
 import { useDarkMode } from '@/lib/use-dark-mode'
-import { type Entry, email, matches } from '@/lib/writing'
+import { type Entry, matches } from '@/lib/writing'
 
 import { Icon } from './Icons'
+import { useSiteCopy } from './Identity'
 
 const links = [
   ['/', 'Home', '首页'],
@@ -258,20 +258,27 @@ function Search({ entries }: { entries: Entry[] }) {
 
 export function ContactLinks() {
   const zh = useChinese()
+  const { location, github, email } = useSiteCopy().contact
   return (
     <div className='contact-links'>
-      <span>
-        <Icon name='pin' size={17} />
-        {zh ? '中国苏州' : 'Suzhou, China'}
-      </span>
-      <a href={'mailto:' + email}>
-        <Icon name='mail' />
-        {zh ? '邮件' : 'Email'}
-      </a>
-      <a href={'https://github.com/' + github}>
-        <Icon name='github' />
-        GitHub
-      </a>
+      {location && (
+        <span>
+          <Icon name='pin' size={17} />
+          {location}
+        </span>
+      )}
+      {email && (
+        <a href={'mailto:' + email}>
+          <Icon name='mail' />
+          {zh ? '邮件' : 'Email'}
+        </a>
+      )}
+      {github && (
+        <a href={github}>
+          <Icon name='github' />
+          GitHub
+        </a>
+      )}
     </div>
   )
 }
@@ -288,6 +295,7 @@ export function Site({
   children: React.ReactNode
 }) {
   const zh = useChinese()
+  const copy = useSiteCopy()
   const Container = hasNotionMain ? 'div' : 'main'
   const [menu, setMenu] = React.useState(false)
   const { isDarkMode, toggleDarkMode } = useDarkMode()
@@ -329,7 +337,7 @@ export function Site({
             {links
               .filter(
                 ([path]) =>
-                  !['/reading', '/topics'].includes(path) ||
+                  ['/', '/blog'].includes(path) ||
                   entries.some((e) => '/' + e.slug === path)
               )
               .map(([path, text, cn]) => (
@@ -340,7 +348,7 @@ export function Site({
                   aria-current={active === path ? 'page' : undefined}
                   onClick={() => setMenu(false)}
                 >
-                  {zh ? cn : text}
+                  {copy?.navigation?.[path] || (zh ? cn : text)}
                 </Link>
               ))}
           </nav>
@@ -387,7 +395,9 @@ export function Site({
       </header>
       <Container id='main'>{children}</Container>
       <footer className='site-footer wrap'>
-        <span>© {new Date().getUTCFullYear()} Yonghai Gong</span>
+        <span>
+          © {new Date().getUTCFullYear()} {copy?.name || 'Yonghai Gong'}
+        </span>
         <div>
           <a href={localPath('/feed', zh)}>
             <Icon name='rss' size={15} /> RSS

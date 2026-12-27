@@ -1,0 +1,214 @@
+.shell {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 13px/1.32 var(--notion-font);
+  -webkit-font-smoothing: antialiased;
+}
+.shell button,
+.shell a {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.shell button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.shell button:focus-visible,
+.shell a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.bar,
+.actions,
+.switch,
+.tip {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  padding: 8px 14px;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.actions {
+  gap: 5px;
+}
+.actions:first-child {
+  margin-right: auto;
+}
+.actions:last-child {
+  margin-left: auto;
+}
+.bar button,
+.bar a {
+  min-width: 32px;
+  height: 31px;
+  padding: 0 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.bar button:not(:disabled):hover,
+.bar a:hover {
+  color: var(--accent);
+  background: var(--soft);
+}
+.switch {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+.switch button {
+  height: 26px;
+  padding: 0 7px;
+  font-size: 12px;
+  min-width: 34px;
+}
+.switch button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--accent);
+  box-shadow: 0 1px 2px #1f35501c;
+}
+.bar .edit,
+.bar .edit:hover,
+.actions button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--surface);
+  padding: 0 12px;
+}
+.bar .edit:hover {
+  filter: brightness(0.93);
+}
+.tip {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--soft);
+  color: var(--accent);
+  padding: 7px 12px;
+  text-align: center;
+  font-size: 12px;
+}
+.tip button,
+.message button,
+.message a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stage {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--line) 38%, var(--paper));
+}
+.stage iframe {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  transform-origin: 50% 0;
+  border: 0;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line), 0 3px 28px #1027490c;
+}
+.message {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+  line-height: 1.6;
+  width: min(410px, 85%);
+  text-align: center;
+  font-weight: 400;
+  color: var(--quiet);
+}
+.message p {
+  margin: 0 0 12px;
+}
+.message a,
+.message button {
+  font-weight: 600;
+  margin: 0 7px;
+  color: var(--accent);
+}
+.spin {
+  animation: spin 1.2s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+@media (max-width: 747px) {
+  .bar {
+    gap: 8px;
+    padding: 7px;
+  }
+  .bar .actions button span {
+    display: none;
+  }
+}
+@media (max-width: 556px) {
+  .bar .edit span {
+    display: none;
+  }
+  .bar {
+    gap: 6px;
+  }
+  .actions {
+    gap: 2px;
+  }
+  .bar button,
+  .bar a,
+  .bar .edit,
+  .actions button[aria-pressed='true'] {
+    padding: 0 7px;
+    min-width: 29px;
+  }
+  .switch button {
+    padding: 0 5px;
+    min-width: 30px;
+  }
+}
+@media (max-width: 373px) {
+  .bar {
+    gap: 4px;
+    padding: 6px 2px;
+  }
+  .bar .actions:first-child button:first-child:disabled {
+    display: none;
+  }
+  .bar .actions {
+    margin: 0;
+  }
+  .bar button,
+  .bar a,
+  .bar .edit,
+  .actions button[aria-pressed='true'] {
+    min-width: 26px;
+    padding: 0 4px;
+  }
+}

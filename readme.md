@@ -29,9 +29,25 @@ Reading and Industry Watch have separate subscriptions. Each link in the feed op
 | Guides in both languages | The corresponding track in [Knowledge](https://app.notion.com/p/443ad269520a803fb9f0e5898386bf59) |
 | Paper collections | [Reading](https://app.notion.com/p/443ad269520a81c69f01e81298e07f75) |
 | Official releases | [Industry watch](https://app.notion.com/p/443ad269520a816ea2def3fbfcc80d72) |
-| Site layout, track introductions, profile, contact details and archived study notes | This repository |
+| Homepage, navigation, topic titles and descriptions | [English](https://app.notion.com/p/443ad269520a8100bddedb8d388d399f) · [中文](https://app.notion.com/p/443ad269520a812b8b62fd1333d61bab) |
+| Introduction and selected publications | [English](https://app.notion.com/p/443ad269520a81e8836fde48c3194851) · [中文](https://app.notion.com/p/443ad269520a81b3929be03cb78a2ab2) |
+| Email, GitHub and location | [English](https://app.notion.com/p/443ad269520a81968f05e0749f1f341a) · [中文](https://app.notion.com/p/443ad269520a81b9a7eee97c6e4b6afb) |
+| Introductions to Topics and Notes | [English](https://app.notion.com/p/443ad269520a81078bb6cdeffc2ea19d) · [中文](https://app.notion.com/p/443ad269520a81859239d7b8e7919743) |
+| Study notes | [English](https://app.notion.com/p/443ad269520a81d897c7d4e2f8b84654) · [中文](https://app.notion.com/p/443ad269520a81ae8f10f91154fbf107) |
+| Layout, topic illustrations, interactive examples and route bindings | This repository |
 
 Edit existing pages in place. Their identifiers keep the original links working. The two editions are independently editable. The site displays translations supplied by the editor. New English-only posts are marked as such on the Chinese site.
+
+### Previewing changes in Notion
+
+Use the [English preview](https://www.yonghaigong.top/preview) or [中文预览](https://www.yonghaigong.top/zh/preview) on its own or inside a private Notion embed. You can browse the actual site components at desktop and phone widths. **Pick to edit** opens the source of a highlighted section. **Edit in Notion** opens the current page or its editorial folder. Only people with existing Notion editing rights can change the source.
+
+Use **Refresh** after Notion saves. It requests a new public read, with a short interval to combine repeated clicks. The published site refreshes separately. The preview is read-only and accessible to anyone with its URL. It does not load private drafts.
+
+- Edit the homepage text, heading, navigation labels and topic cards in their existing blocks. Preserve links on navigation labels. Replace the existing image block to change the homepage illustration. Prefer a wide image with a 2-to-1 aspect ratio.
+- The Contact page supplies the email address, GitHub URL and city shown throughout that language edition. Change the displayed values in their original blocks. The homepage reading highlight and latest posts come from Reading and Blog.
+- On About, introductory paragraphs come before the first heading. Each publication has a third-level heading with a year and a linked short name, followed by one paragraph for the full title and another for the authors.
+- Keep each study note under its assigned language folder. Rename an existing note in place. Adding more study notes or replacing a bound block with a new one requires a mapping in [website.json](content/website.json).
 
 ### 在 Notion 中发文
 
@@ -88,7 +104,7 @@ yarn start
 ```
 
 - [Public directory reader](lib/public-notion.ts) and [publication rules](lib/publication.ts) check parent relationships and filter the fields passed to the browser. [Published posts](content/published.json) and [guide and translation IDs](content/library.json) define migrated routes. Nested databases, aliases, subpages and synced blocks are excluded from article bodies.
-- [Archived public notes](content/archive.json) and [figures](public/figures) are versioned. The Markdown and JSON fixtures used for posts, guides, reading and releases are for explicit offline builds. Live builds read those pages from the public directory. Keep complete workspace exports, credentials and browser sessions out of Git.
+- [Archived public notes](content/archive.json) and [figures](public/figures) are versioned. The Markdown and JSON fixtures for notes, posts, profiles, guides, reading and releases support explicit offline builds. Live builds read the corresponding content from the public directory. The [preview](pages/preview) uses the same [page loader](lib/page-data.ts) and views. Only Notion handles editing. Keep complete workspace exports, credentials and browser sessions out of Git.
 - [Examples](components/Exercise.tsx) use [tested numerical models](lib/examples.ts). [Build checks](tests/check-build.mjs) inspect both languages for links, headings, images, math, examples and publication boundaries.
 
 Built on Travis Fischer’s [Next.js Notion Starter Kit](https://github.com/transitive-bullshit/nextjs-notion-starter-kit). The [MIT license](license) covers the original template. Authors retain their rights to their articles, papers and illustrations.

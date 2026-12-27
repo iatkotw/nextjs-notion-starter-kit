@@ -12,6 +12,17 @@ const config = {
     localeDetection: false
   },
   poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: '/preview/:rest*',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Referrer-Policy', value: 'no-referrer' }
+        ]
+      }
+    ]
+  },
   async redirects() {
     return [
       { source: '/feed.xml', destination: '/feed', permanent: true },

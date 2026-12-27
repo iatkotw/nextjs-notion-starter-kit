@@ -1547,3 +1547,18 @@ html:lang(zh) .post-list a {
     gap: 4px 10px;
   }
 }
+
+/* Only the separate editor preview marks selectable content. */
+#preview-page .scene[data-source] {
+  pointer-events: auto;
+}
+#preview-page [data-pick] {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+  border-radius: 5px;
+  background-color: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+#preview-page [data-pick],
+#preview-page [data-pick] * {
+  cursor: pointer;
+}

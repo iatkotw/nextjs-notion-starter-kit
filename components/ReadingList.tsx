@@ -6,13 +6,16 @@ import type { Issue } from '@/lib/publication'
 import { formatDate } from '@/lib/writing'
 
 import { Icon } from './Icons'
+import { useSiteCopy } from './Identity'
 
 export function ReadingPreview({ issue }: { issue: Issue }) {
+  const { reading } = useSiteCopy()
   const zh = useChinese()
   return (
     <Link href='/reading' className='reading-preview' prefetch={false}>
       <span className='reading-label'>
-        <Icon name='book' size={19} /> {zh ? '论文导读' : 'Reading'}
+        <Icon name='book' size={19} />{' '}
+        {reading || (zh ? '论文导读' : 'Reading')}
       </span>
       <span className='reading-preview-text'>
         <strong>{issue.title}</strong>

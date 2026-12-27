@@ -14,10 +14,12 @@ import 'styles/prism-theme.css'
 import 'styles/reader.css'
 import 'styles/site.css'
 
+import { SiteCopy } from '@/components/Identity'
 import { fathomConfig, fathomId, posthogConfig, posthogId } from '@/lib/config'
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter()
+  const preview = router.pathname.startsWith('/preview')
 
   // Explicit links keep their locale. On the next visit to the home page,
   // respect only a deliberate language choice, never the browser language.
@@ -36,6 +38,7 @@ export default function App({ Component, pageProps }: AppProps) {
   }, [router])
 
   React.useEffect(() => {
+    if (preview) return
     let posthog: typeof import('posthog-js').default
     let active = true
     function onRouteChangeComplete() {
@@ -64,7 +67,11 @@ export default function App({ Component, pageProps }: AppProps) {
       active = false
       router.events.off('routeChangeComplete', onRouteChangeComplete)
     }
-  }, [router.events])
+  }, [router.events, preview])
 
-  return <Component {...pageProps} />
+  return (
+    <SiteCopy.Provider value={pageProps.copy}>
+      <Component {...pageProps} />
+    </SiteCopy.Provider>
+  )
 }

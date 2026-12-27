@@ -1,0 +1,319 @@
+{
+  "en": {
+    "scene": "/art/suzhou.webp",
+    "sceneAlt": "",
+    "navigation": {
+      "/": "Home",
+      "/topics": "Topics",
+      "/blog": "Blog",
+      "/reading": "Reading",
+      "/notes": "Notes",
+      "/about": "About",
+      "/contact": "Contact"
+    },
+    "name": "Yonghai Gong",
+    "bio": [
+      {
+        "text": "I’m a PhD student at the "
+      },
+      {
+        "text": "University of Science and Technology of China",
+        "href": "https://en.ustc.edu.cn/"
+      },
+      {
+        "text": ". I study "
+      },
+      {
+        "text": "KV cache management",
+        "href": "/kv-cache-management"
+      },
+      {
+        "text": " for large language models."
+      }
+    ],
+    "research": "Research & learning",
+    "reading": "Reading",
+    "latest": "Latest posts",
+    "contact": {
+      "greeting": [
+        {
+          "text": "The best way to get in touch with me is by email."
+        }
+      ],
+      "email": "gongyh@mail.ustc.edu.cn",
+      "github": "https://github.com/iatkotw",
+      "location": "Suzhou, China"
+    },
+    "about": {
+      "intro": [
+        [
+          {
+            "text": "Hello, I’m Yonghai Gong. I’m a PhD student at the "
+          },
+          {
+            "text": "University of Science and Technology of China",
+            "href": "https://en.ustc.edu.cn/"
+          },
+          {
+            "text": " in Suzhou, China."
+          }
+        ],
+        [
+          {
+            "text": "I study "
+          },
+          {
+            "text": "KV cache management",
+            "href": "/kv-cache-management"
+          },
+          {
+            "text": " for large language models. My other interests include federated learning and distributed optimization."
+          }
+        ],
+        [
+          {
+            "text": "I keep this site to share my "
+          },
+          {
+            "text": "learning notes",
+            "href": "/notes"
+          },
+          {
+            "text": " and "
+          },
+          {
+            "text": "write about research",
+            "href": "/blog"
+          },
+          {
+            "text": ". If you have a question about a post or are working on a related problem, I’d love to hear from you."
+          }
+        ]
+      ],
+      "heading": "Selected papers",
+      "papers": [
+        {
+          "short": "SluiceKV",
+          "year": "2026",
+          "title": "Coordinating KV Cache I/O and GPU Admission in LLM Serving",
+          "url": "https://arxiv.org/abs/2612.39579",
+          "authors": [
+            {
+              "text": "Zhuofan Zhao, Yang Xu, Hongli Xu and "
+            },
+            {
+              "text": "Yonghai Gong",
+              "bold": true
+            },
+            {
+              "text": " · Preprint"
+            }
+          ]
+        },
+        {
+          "short": "FedADMM",
+          "year": "2022",
+          "title": "A Robust Federated Deep Learning Framework with Adaptivity to System Heterogeneity",
+          "url": "https://arxiv.org/abs/2204.03529",
+          "authors": [
+            {
+              "text": "Yonghai Gong",
+              "bold": true
+            },
+            {
+              "text": ", Yichuan Li and Nikolaos M. Freris"
+            }
+          ]
+        }
+      ]
+    },
+    "sections": {
+      "kv-cache-management": {
+        "title": "KV Cache Management",
+        "description": "From attention heads to paging, prefix reuse and eviction."
+      },
+      "ai-infra": {
+        "title": "AI Infra Fundamentals",
+        "description": "How models are built, trained and served, from a decoder to MoE."
+      },
+      "agent-infra": {
+        "title": "Agent Infra",
+        "description": "Design a tool loop, a harness and a team of agents you can evaluate."
+      },
+      "industry-watch": {
+        "title": "Industry Watch",
+        "description": "New model releases and engineering changes, with primary sources."
+      },
+      "topics": {
+        "title": "Topics",
+        "description": "Start with KV cache management, or explore the foundations of model serving and agent systems."
+      },
+      "notes": {
+        "title": "Notes",
+        "description": "Research notes, course material and commands I use often."
+      }
+    }
+  },
+  "zh": {
+    "scene": "/art/suzhou.webp",
+    "sceneAlt": "",
+    "navigation": {
+      "/": "首页",
+      "/topics": "专题",
+      "/blog": "博客",
+      "/reading": "导读",
+      "/notes": "笔记",
+      "/about": "关于",
+      "/contact": "联系"
+    },
+    "name": "Yonghai Gong",
+    "bio": [
+      {
+        "text": "我在"
+      },
+      {
+        "text": "中国科学技术大学",
+        "href": "https://www.ustc.edu.cn/"
+      },
+      {
+        "text": "攻读博士学位，研究方向是大语言模型的 "
+      },
+      {
+        "text": "KV 缓存管理",
+        "href": "/kv-cache-management"
+      },
+      {
+        "text": "。"
+      }
+    ],
+    "research": "研究与学习",
+    "reading": "论文导读",
+    "latest": "最新博客",
+    "contact": {
+      "greeting": [
+        {
+          "text": "欢迎通过电子邮件与我联系。"
+        }
+      ],
+      "email": "gongyh@mail.ustc.edu.cn",
+      "github": "https://github.com/iatkotw",
+      "location": "中国苏州"
+    },
+    "about": {
+      "intro": [
+        [
+          {
+            "text": "你好，我是 Yonghai Gong，在苏州就读于"
+          },
+          {
+            "text": "中国科学技术大学",
+            "href": "https://www.ustc.edu.cn/"
+          },
+          {
+            "text": "，目前是一名博士生。"
+          }
+        ],
+        [
+          {
+            "text": "我的研究聚焦于大语言模型的 "
+          },
+          {
+            "text": "KV 缓存管理",
+            "href": "/kv-cache-management"
+          },
+          {
+            "text": "。我也关注联邦学习与分布式优化。"
+          }
+        ],
+        [
+          {
+            "text": "这里整理了我的"
+          },
+          {
+            "text": "专题文章",
+            "href": "/topics"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "text": "博客",
+            "href": "/blog"
+          },
+          {
+            "text": "和"
+          },
+          {
+            "text": "学习笔记",
+            "href": "/notes"
+          },
+          {
+            "text": "。欢迎就文章内容或相关研究与我交流。"
+          }
+        ]
+      ],
+      "heading": "精选论文",
+      "papers": [
+        {
+          "short": "SluiceKV",
+          "year": "2026",
+          "title": "Coordinating KV Cache I/O and GPU Admission in LLM Serving",
+          "url": "https://arxiv.org/abs/2612.39579",
+          "authors": [
+            {
+              "text": "Zhuofan Zhao, Yang Xu, Hongli Xu and "
+            },
+            {
+              "text": "Yonghai Gong",
+              "bold": true
+            },
+            {
+              "text": " ·预印本"
+            }
+          ]
+        },
+        {
+          "short": "FedADMM",
+          "year": "2022",
+          "title": "A Robust Federated Deep Learning Framework with Adaptivity to System Heterogeneity",
+          "url": "https://arxiv.org/abs/2204.03529",
+          "authors": [
+            {
+              "text": "Yonghai Gong",
+              "bold": true
+            },
+            {
+              "text": ", Yichuan Li and Nikolaos M. Freris"
+            }
+          ]
+        }
+      ]
+    },
+    "sections": {
+      "kv-cache-management": {
+        "title": "KV 缓存管理",
+        "description": "从注意力头与显存占用，到分页、前缀复用和淘汰策略。"
+      },
+      "ai-infra": {
+        "title": "AI Infra 基础",
+        "description": "从解码器与 MoE 结构出发，理解分布式训练和推理服务。"
+      },
+      "agent-infra": {
+        "title": "Agent 基础设施",
+        "description": "从单 Agent 工具循环到 Harness、多 Agent 协作与评测。"
+      },
+      "industry-watch": {
+        "title": "业界前沿",
+        "description": "跟踪大厂与开源社区的模型发布和工程进展，附一手资料。"
+      },
+      "topics": {
+        "title": "知识专题",
+        "description": "从 KV 缓存管理开始，按需补充模型、推理与 Agent 系统的基础。"
+      },
+      "notes": {
+        "title": "笔记",
+        "description": "研究笔记、课程资料与常用命令。"
+      }
+    }
+  }
+}

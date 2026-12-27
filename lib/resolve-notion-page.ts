@@ -2,6 +2,7 @@ import type { Block } from 'notion-types'
 import { getPageTableOfContents, uuidToId } from 'notion-utils'
 
 import library from '../content/library.json'
+import website from '../content/website.json'
 import { archive } from './get-site-map'
 import { recordMapFor } from './notion-blocks'
 import { publicArticle } from './public-notion'
@@ -11,17 +12,21 @@ import { type Entry, type Section } from './writing'
 
 export type NotionContent = { blocks: Block[]; sections: Section[] }
 
-// The directory is the complete allowlist. Archived study notes stay separate
-// from the public blog. A missing live post is a withdrawal, not a cache miss.
+// Resolve articles only along their approved path. A missing source is a
+// withdrawal. Local article fixtures are limited to explicit offline builds.
 export async function resolveNotionPage(
   entry: Entry,
   connected: boolean,
   zh = false
 ): Promise<NotionContent | null> {
   let items = archive[entry.slug]?.blocks
-  if (connected && (entry.group === 'Blog' || entry.group === 'Guide')) {
+  if (connected && entry.group !== 'Pages') {
     const translation = zh && entry.translationId
-    const parent = translation
+    const parent = Object.hasOwn(website.en.items, entry.slug)
+      ? translation
+        ? website.zh.notes
+        : website.en.notes
+      : translation
       ? library.folders.translations
       : entry.track
       ? library.folders[entry.track]

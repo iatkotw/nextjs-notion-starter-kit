@@ -5,6 +5,7 @@ import { focus, guides, topics } from '@/lib/topics'
 import type { Entry } from '@/lib/writing'
 
 import { Icon } from './Icons'
+import { useSiteCopy } from './Identity'
 import { TopicDrawing } from './TopicDrawing'
 
 const related: Record<string, string[]> = {
@@ -32,12 +33,15 @@ function activeTopics(entries: Entry[]) {
 
 export function TopicPreview({ entries }: { entries: Entry[] }) {
   const zh = useChinese()
+  const { research } = useSiteCopy()
   const current = activeTopics(entries)
   if (!current.length) return null
   return (
     <section className='recent topics-home' aria-labelledby='topics'>
       <div className='section-heading'>
-        <h2 id='topics'>{zh ? '研究与学习' : 'Research & learning'}</h2>
+        <h2 id='topics'>
+          {research || (zh ? '研究与学习' : 'Research & learning')}
+        </h2>
         <Link href='/topics' className='text-link'>
           {zh ? '全部专题' : 'All topics'}
           <Icon name='right' size={17} />
@@ -62,15 +66,12 @@ export function TopicPreview({ entries }: { entries: Entry[] }) {
 }
 
 export function Topics({ entries }: { entries: Entry[] }) {
+  const { topics: section } = useSiteCopy().sections
   const zh = useChinese()
   return (
     <div className='wrap inside subjects'>
-      <h1>{zh ? '知识专题' : 'Topics'}</h1>
-      <p className='lede'>
-        {zh
-          ? '从 KV 缓存管理开始，按需补充模型、推理与 Agent 系统的基础。'
-          : 'Start with KV cache management, or explore the foundations of model serving and agent systems.'}
-      </p>
+      <h1>{section.title || (zh ? '知识专题' : 'Topics')}</h1>
+      {section.description && <p className='lede'>{section.description}</p>}
       {activeTopics(entries).map((item) => {
         const chapters = guides(entries, item.slug)
         return (
