@@ -3,21 +3,99 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 
 import { github } from '@/lib/config'
+import { localPath, topicName, useChinese } from '@/lib/locale'
 import { useDarkMode } from '@/lib/use-dark-mode'
-import { type Entry, email, matches, topic } from '@/lib/writing'
+import { type Entry, email, matches } from '@/lib/writing'
 
 import { Icon } from './Icons'
 
 const links = [
-  ['/', 'Home'],
-  ['/blog', 'Blog'],
-  ['/reading', 'Reading'],
-  ['/notes', 'Notes'],
-  ['/about', 'About'],
-  ['/contact', 'Contact']
+  ['/', 'Home', '首页'],
+  ['/topics', 'Topics', '专题'],
+  ['/blog', 'Blog', '博客'],
+  ['/reading', 'Reading', '导读'],
+  ['/notes', 'Notes', '笔记'],
+  ['/about', 'About', '关于'],
+  ['/contact', 'Contact', '联系']
 ]
 
+// The two editions have different line lengths and independent Notion IDs.
+// Preserve a visible exercise or the relative position within the section.
+function landmarks() {
+  return Array.from(
+    document.querySelectorAll<HTMLElement>(
+      '.reading-content h2, .reading-content #example'
+    )
+  )
+}
+function capturePosition() {
+  if (window.scrollY < 80) return null
+  const nodes = landmarks()
+  const axis = window.innerHeight * 0.32
+  const example = nodes.find((e) => e.id === 'example')?.getBoundingClientRect()
+  if (example && example.top < window.innerHeight && example.bottom > axis)
+    return () => {
+      const el = document.getElementById('example')
+      if (el) window.scrollBy(0, el.getBoundingClientRect().top - example.top)
+    }
+  const tops = nodes.map((el) => el.getBoundingClientRect().top)
+  const idx = tops.filter((y) => y <= axis).length - 1
+  if (idx < 0) return null
+  const offset = axis - tops[idx]
+  const extent = tops[idx + 1] - tops[idx]
+  return () => {
+    const translated = landmarks()
+    if (translated.length !== tops.length) return
+    const top = translated[idx].getBoundingClientRect().top
+    const next = translated[idx + 1]?.getBoundingClientRect().top
+    const delta = extent > 0 ? (offset * (next - top)) / extent : offset
+    window.scrollBy(0, top + delta - axis)
+  }
+}
+
+function LanguageSwitch() {
+  const { locale, asPath } = useRouter()
+  const restore = React.useRef<() => void>(null)
+  React.useLayoutEffect(() => {
+    restore.current?.()
+    restore.current = null
+  }, [locale])
+  return (
+    <div
+      className='languages'
+      role='group'
+      aria-label={locale === 'zh' ? '选择语言' : 'Language'}
+    >
+      {['en', 'zh'].map((lang) => (
+        <Link
+          key={lang}
+          lang={lang}
+          hrefLang={lang}
+          locale={lang}
+          href={asPath.replace(/#[a-f0-9]{32}$/i, '')}
+          prefetch={false}
+          scroll={false}
+          aria-current={locale === lang ? 'true' : undefined}
+          aria-label={lang === 'en' ? 'English' : '中文'}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+            restore.current = lang !== locale ? capturePosition() : null
+            try {
+              window.localStorage.setItem('preferredLanguage', lang)
+            } catch {
+              /* URL switching works without storage. */
+            }
+          }}
+        >
+          {lang === 'zh' ? '中文' : 'EN'}
+        </Link>
+      ))}
+    </div>
+  )
+}
+
 function Search({ entries }: { entries: Entry[] }) {
+  const zh = useChinese()
   const dialog = React.useRef<HTMLDialogElement>(null)
   const field = React.useRef<HTMLInputElement>(null)
   const list = React.useRef<HTMLDivElement>(null)
@@ -75,15 +153,15 @@ function Search({ entries }: { entries: Entry[] }) {
         className='icon-button'
         onClick={open}
         type='button'
-        aria-label='Search posts and notes'
-        title='Search (⌘ K or Ctrl K)'
+        aria-label={zh ? '搜索全站' : 'Search this site'}
+        title={zh ? '搜索（⌘ K 或 Ctrl K）' : 'Search (⌘ K or Ctrl K)'}
       >
         <Icon name='search' size={20} />
       </button>
       <dialog
         ref={dialog}
         className='search-panel'
-        aria-label='Search posts and notes'
+        aria-label={zh ? '搜索全站' : 'Search this site'}
         onClick={(e) => {
           if (e.target === dialog.current) dialog.current.close()
         }}
@@ -95,8 +173,10 @@ function Search({ entries }: { entries: Entry[] }) {
               ref={field}
               type='search'
               value={query}
-              placeholder='Search posts and notes…'
-              aria-label='Search by title or topic'
+              placeholder={
+                zh ? '搜索专题、博客和笔记…' : 'Search guides, posts and notes…'
+              }
+              aria-label={zh ? '按标题或主题搜索' : 'Search by title or topic'}
               autoComplete='off'
               onChange={(e) => {
                 setQuery(e.target.value)
@@ -109,7 +189,7 @@ function Search({ entries }: { entries: Entry[] }) {
               className='icon-button'
               type='button'
               onClick={() => dialog.current?.close()}
-              aria-label='Close search'
+              aria-label={zh ? '关闭搜索' : 'Close search'}
             >
               <Icon name='close' />
             </button>
@@ -126,18 +206,27 @@ function Search({ entries }: { entries: Entry[] }) {
               >
                 <Icon name={item.date ? 'file' : 'book'} />
                 <span>{item.title}</span>
-                <small>{topic(item)}</small>
+                <small>{topicName(item, zh)}</small>
               </Link>
             ))}
             {!hits.length && (
-              <p>No matches. Try “KV cache” or “optimization”.</p>
+              <p>
+                {zh
+                  ? '没有匹配内容。试试“KV 缓存”或“优化”。'
+                  : 'No matches. Try “KV cache” or “optimization”.'}
+              </p>
             )}
           </div>
           <div className='search-status'>
             <span aria-live='polite'>
-              {hits.length} {hits.length === 1 ? 'result' : 'results'}
+              {hits.length}{' '}
+              {zh ? '条结果' : hits.length === 1 ? 'result' : 'results'}
             </span>
-            <span>↑ ↓ Navigate · ↵ Open · Esc Close</span>
+            <span>
+              {zh
+                ? '↑ ↓ 选择 · ↵ 打开 · Esc 关闭'
+                : '↑ ↓ Navigate · ↵ Open · Esc Close'}
+            </span>
           </div>
         </div>
       </dialog>
@@ -146,15 +235,16 @@ function Search({ entries }: { entries: Entry[] }) {
 }
 
 export function ContactLinks() {
+  const zh = useChinese()
   return (
     <div className='contact-links'>
       <span>
         <Icon name='pin' size={17} />
-        Suzhou, China
+        {zh ? '中国苏州' : 'Suzhou, China'}
       </span>
       <a href={'mailto:' + email}>
         <Icon name='mail' />
-        Email
+        {zh ? '邮件' : 'Email'}
       </a>
       <a href={'https://github.com/' + github}>
         <Icon name='github' />
@@ -175,6 +265,7 @@ export function Site({
   hasNotionMain?: boolean
   children: React.ReactNode
 }) {
+  const zh = useChinese()
   const Container = hasNotionMain ? 'div' : 'main'
   const [menu, setMenu] = React.useState(false)
   const { isDarkMode, toggleDarkMode } = useDarkMode()
@@ -182,11 +273,11 @@ export function Site({
   const router = useRouter()
   React.useEffect(() => {
     setMenu(false)
-  }, [router.asPath])
+  }, [router.asPath, router.locale])
   return (
     <div className='site' id='top'>
       <a className='skip' href='#main'>
-        Skip to content
+        {zh ? '跳至正文' : 'Skip to content'}
       </a>
       <header
         className='masthead'
@@ -201,21 +292,25 @@ export function Site({
         }}
       >
         <div className='wrap bar'>
-          <Link href='/' className='signature' aria-label='Yonghai Gong home'>
+          <Link
+            href='/'
+            className='signature'
+            aria-label={zh ? 'Yonghai Gong 首页' : 'Yonghai Gong home'}
+          >
             <img src='/mark.svg' width='65' height='50' alt='' />
           </Link>
           <nav
             className={'nav' + (menu ? ' visible' : '')}
             id='nav'
-            aria-label='Main'
+            aria-label={zh ? '主导航' : 'Main'}
           >
             {links
               .filter(
                 ([path]) =>
-                  path !== '/reading' ||
-                  entries.some((e) => e.slug === 'reading')
+                  !['/reading', '/topics'].includes(path) ||
+                  entries.some((e) => '/' + e.slug === path)
               )
-              .map(([path, text]) => (
+              .map(([path, text, cn]) => (
                 <Link
                   key={path}
                   href={path}
@@ -223,17 +318,24 @@ export function Site({
                   aria-current={active === path ? 'page' : undefined}
                   onClick={() => setMenu(false)}
                 >
-                  {text}
+                  {zh ? cn : text}
                 </Link>
               ))}
           </nav>
           <div className='tools'>
+            <LanguageSwitch />
             <Search entries={entries} />
             <button
               type='button'
               className='icon-button'
               aria-label={
-                isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'
+                zh
+                  ? isDarkMode
+                    ? '切换至浅色模式'
+                    : '切换至深色模式'
+                  : isDarkMode
+                  ? 'Switch to light mode'
+                  : 'Switch to dark mode'
               }
               onClick={toggleDarkMode}
             >
@@ -243,7 +345,15 @@ export function Site({
               type='button'
               className='icon-button menu-button'
               ref={menuButton}
-              aria-label={menu ? 'Close menu' : 'Open menu'}
+              aria-label={
+                zh
+                  ? menu
+                    ? '关闭菜单'
+                    : '打开菜单'
+                  : menu
+                  ? 'Close menu'
+                  : 'Open menu'
+              }
               aria-expanded={menu}
               aria-controls='nav'
               onClick={() => setMenu(!menu)}
@@ -257,11 +367,11 @@ export function Site({
       <footer className='site-footer wrap'>
         <span>© {new Date().getUTCFullYear()} Yonghai Gong</span>
         <div>
-          <a href='/feed'>
+          <a href={localPath('/feed', zh)}>
             <Icon name='rss' size={15} /> RSS
           </a>
           <a href='#top'>
-            Back to top <Icon name='up' size={15} />
+            {zh ? '回到顶部' : 'Back to top'} <Icon name='up' size={15} />
           </a>
         </div>
       </footer>

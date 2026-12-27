@@ -1,33 +1,74 @@
 # Yonghai Gong
 
-[个人主页](https://www.yonghaigong.top/) · [博客](https://www.yonghaigong.top/blog) · [阅读](https://www.yonghaigong.top/reading) · [笔记](https://www.yonghaigong.top/notes) · [RSS](https://www.yonghaigong.top/feed)
+[Home](https://www.yonghaigong.top/) · [中文](https://www.yonghaigong.top/zh) · [Blog](https://www.yonghaigong.top/blog) · [Reading](https://www.yonghaigong.top/reading) · [Notes](https://www.yonghaigong.top/notes) · [RSS](https://www.yonghaigong.top/feed) · [中文 RSS](https://www.yonghaigong.top/zh/feed)
 
-## 直接在 Notion 发文
+English is the default on unprefixed URLs. The **EN / 中文** switch opens the same page in the other language. A deliberate choice is remembered in that browser for the next visit to the home page. Explicit article links keep their language. Each edition has its own canonical URL, language links and feed.
 
-打开 [网站发布](https://app.notion.com/p/443ad269520a802ebb8ce9ebc58497b1)。这个目录和它继承权限的子页面，持有链接的人都能查看。**草稿、私人笔记、实验记录和未公开的研究始终放在这个目录之外。** 在私人页面完成撰写与审核，确认可以公开后再把文章移到这里。不要在公开页面添加私人子页面、附件或分享链接。
+## Research and learning
 
-- 修改已有博客时，直接编辑目录中的对应页面。文章标题、第一行日期与主题、紧接着的引用块摘要、正文均可编辑。迁移时的文章按页面 ID 保留网址。请在原页修改，删除后重新创建会产生新 ID。
-- 发新文章时，使用目录的直属子页面。可把第一行普通文本写成 `2026-12-27 · KV cache management`，第二块用 Notion 的「引用」填写摘要，接着写正文。未填写时，网站采用页面创建日（北京时间），并在可用时取首段作摘要。新文章网址附带短 ID，改名后旧网址仍可跳转。未来日期只影响个人站的列表，无法隐藏公开的 Notion 页面。
-- 用 Notion 标题、公式、列表、表格、图片和代码块编辑。导入的公式保留可编辑 LaTeX，行内公式用行内代码包裹 `$x$`，独立公式用单独一段 `$$x^2$$`。也支持 Notion 原生公式。四篇带算例的文章请保留指向该篇 `#example` 的独立链接，网站会在这里插入本地交互组件。
-- 网站按访问触发增量更新。上次生成约一分钟后的第一次访问会触发后台刷新，仍可能看到旧版。稍后再刷新，检查文章、首页和 RSS。改正文不需要修改 GitHub 或手动部署。Notion 服务临时出错时，已生成的静态页可继续使用。
-- 下架时将页面移出发布目录并在 Notion 里确认已改回仅限受邀者、关闭其他公开链接。网站重新生成后不再列出被移走的博客。需要紧急下架时一并清除部署缓存，并检查旧仓库、离线副本、历史版本及搜索引擎的缓存。网站隐藏条目不会更改 Notion 自身的公开权限。
+- [KV Cache Management](https://www.yonghaigong.top/kv-cache-management) covers MHA, MQA, GQA, MLA, block allocation, prefix reuse and eviction.
+- [AI Infra Fundamentals](https://www.yonghaigong.top/ai-infra) covers decoder shapes, MoE routing, training memory, prefill and decoding.
+- [Agent Infra](https://www.yonghaigong.top/agent-infra) follows a citation check from a tool loop through a harness, coordination and evaluation.
+- [Industry Watch](https://www.yonghaigong.top/industry-watch) links to original announcements and engineering reports. [Reading](https://www.yonghaigong.top/reading) pairs research questions with papers.
 
-## 阅读导读
+## Editing in Notion
 
-编辑 [Reading](https://app.notion.com/p/Reading-443ad269520a81c69f01e81298e07f75)。每组使用一个二级标题，例如 `2026-12-27 · When does a cache hit actually help?`。下一段概述阅读问题。每份资料用两个普通段落，第一段以带原文超链接的论文简称开头，后接 ` · 作者 · 年份`，第二段写导读。可在页面末尾追加，网站按日期倒序排列，按链接和 arXiv 编号去重。
+**Anything inside [网站发布](https://app.notion.com/p/443ad269520a802ebb8ce9ebc58497b1) can be public on Notion as soon as it is placed there.** Keep drafts, private research, personal notes, attachments and internal links outside this tree. Check both editions before moving a finished article in. A future date or a draft label cannot make a public Notion page private.
 
-只允许公开论文、官方技术文档或已经公开的项目资料。核对原始出处、日期和版本，使用自己的文字说明问题、机制与局限。不要复制私人知识库内容、会话、内部链接或尚未发表的想法和数据。
+| Content | Edit here |
+| --- | --- |
+| Published English posts | The original direct child of [网站发布](https://app.notion.com/p/443ad269520a802ebb8ce9ebc58497b1) |
+| Their Chinese translations | The matching page in [Chinese editions](https://app.notion.com/p/443ad269520a81128ddeeeffe8d3509e) |
+| Guides in both languages | The corresponding track in [Knowledge](https://app.notion.com/p/443ad269520a803fb9f0e5898386bf59) |
+| Paper collections | [Reading](https://app.notion.com/p/443ad269520a81c69f01e81298e07f75) |
+| Official releases | [Industry watch](https://app.notion.com/p/443ad269520a816ea2def3fbfcc80d72) |
+| Site layout, track introductions, profile, contact details and archived study notes | This repository |
 
-## 实现与本地验证
+Edit existing pages in place. Their identifiers keep the original links working. The two editions are independently editable. The site displays translations supplied by the editor. New English-only posts are marked as such on the Chinese site.
 
-网站使用 Next.js、React、TypeScript、react-notion-x 和 KaTeX。生产环境匿名读取 [site.config.ts](site.config.ts) 中的专用目录，仅接受公开的直属页面。正文提取只处理文章自身可展示的块，过滤数据库、关联页面、同步块、用户与权限字段。服务器不用读取个人电脑或浏览器登录状态。
+### 在 Notion 中发文
 
-- [content/published.json](content/published.json) 保存迁移页面和固定路径的对应关系。新博客由目录自动发现。
-- [content/archive.json](content/archive.json) 与 [图像](public/figures) 保留旧站公开内容。原有学习笔记、个人简介和联系方式由仓库管理。旧的 Notion 首页没有接入。
-- [content/posts](content/posts) 和 [content/reading.json](content/reading.json) 保存离线构建样例。只有显式设置 `NOTION_OFFLINE=1` 时才用它们构建博客和阅读页。线上不会用旧稿覆盖 Notion 的修改或重新发布已下架的文章。
-- [lib/publication.ts](lib/publication.ts) 负责解析，[components/Exercise.tsx](components/Exercise.tsx) 和 [lib/examples.ts](lib/examples.ts) 提供交互算例。页面样式见 [styles/site.css](styles/site.css) 与 [styles/reader.css](styles/reader.css)。
+原有博客的中英文分别在上表前两处维护。专题文章的双语正文在同一页里，中间用一个单独的标题块 `中文` 分隔。保留这个分隔标题和算例链接。新增专题或章节需要更新仓库里的目录映射。
 
-推荐 Node.js 24 和 Yarn Classic 1.22.22。
+新博客先在私有区写好，确认两种语言都可以公开后，将文章移动到「网站发布」的第一层。网页会自动发现。按以下顺序填写，每一项用单独的块。
+
+1. 用英文文章名作为页面标题。首段普通文字写日期和主题，例如 `2026-12-27 · KV cache management`。
+2. 在引用块里写英文摘要。
+3. 在普通段落写 `中文 · 文章的中文标题`，紧接一个引用块写中文摘要。
+4. 写英文正文。用独立的一级标题 `中文` 分隔，再写中文正文。若只发英文，跳过第 3 步和中文部分，保留英文正文。
+5. 支持普通 Notion 标题、列表、表格、代码和公式。导入的行内公式放在行内代码中，例如 `$x$`。独立公式可单独成段，例如 `$$x^2$$`。已有交互示例靠指向该文 `#example` 的独立链接定位。
+
+新文章网址带有一段固定 ID，改标题后仍能从旧网址进入。没有日期时按北京时间取创建日。文章原页及译文的公开权限需要分别管理。
+
+### 添加论文导读和业界动态
+
+在对应 Notion 页末尾追加。每行是单独的块，第一行用二级标题。以下为排版示例。
+
+> 2026-12-27 · When does a cache hit actually help? | 缓存命中什么时候才有用？
+>
+> Which tensors move between machines?
+>
+> 中文 · 哪些张量需要跨机器传输？
+>
+> [Grouped-query attention](https://arxiv.org/abs/2305.13245) · Ainslie et al. · 2023
+>
+> Estimate the transfer from the number of KV heads.
+>
+> 中文 · 用 KV 头数估算传输量。
+
+只给论文简称或发布标题加原文超链接。每项写一段英文和一段以 `中文 · ` 开头的中文说明。业界动态以官方发布日期为准，作者位置改写机构名称，可省略整期引言。网站按日期倒序，同日后添加的组在前，并按原文链接和 arXiv 编号去重。
+
+每周精选由站外已有的本地任务维护。只选可以独立核实的公开论文和一手技术资料。禁止复制私人知识库内容、会话、内部链接、未发表工作或实验数据。发布服务器只匿名读取 Notion 公开目录，不需要桌面端在线。本地选编任务则依赖运行它的设备和相关登录状态。
+
+## Refresh and withdrawal
+
+Each page uses request-driven incremental regeneration. The first visit after about 60 seconds can still show the previous copy while the server refreshes it. Revisit the article, index and other edition separately. A transient upstream error can leave the last successful response in cache. Changes to Notion text need no Git push.
+
+To withdraw content, move both editions out of the public tree and revoke all public Notion links and inherited access. Verify the public URLs after regeneration. For urgent removals, also purge deployment caches and check any public repository history, previous builds, search engine caches and archived copies.
+
+## Development
+
+Use Node.js 24 and Yarn Classic 1.22.22.
 
 ```sh
 yarn install --frozen-lockfile
@@ -35,9 +76,12 @@ yarn test
 NOTION_OFFLINE=1 yarn build
 yarn verify
 yarn build
+yarn verify
 yarn start
 ```
 
-离线构建用于复查历史内容、内部链接、图像与交互组件。连接 Notion 的构建用于检查当前发布内容。勿提交 Notion 完整导出包、会话信息或密钥。
+- [Public directory reader](lib/public-notion.ts) and [publication rules](lib/publication.ts) check parent relationships and filter the fields passed to the browser. [Published posts](content/published.json) and [guide and translation IDs](content/library.json) define migrated routes. Nested databases, aliases, subpages and synced blocks are excluded from article bodies.
+- [Archived public notes](content/archive.json) and [figures](public/figures) are versioned. The Markdown and JSON fixtures used for posts, guides, reading and releases are for explicit offline builds. Live builds read those pages from the public directory. Keep complete workspace exports, credentials and browser sessions out of Git.
+- [Examples](components/Exercise.tsx) use [tested numerical models](lib/examples.ts). [Build checks](tests/check-build.mjs) inspect both languages for links, headings, images, math, examples and publication boundaries.
 
-站点基于 Travis Fischer 的 [Next.js Notion Starter Kit](https://github.com/transitive-bullshit/nextjs-notion-starter-kit) 开发。原模板保留 [MIT 许可](license)。文章、引用论文及配图的权利归各自权利人。
+Built on Travis Fischer’s [Next.js Notion Starter Kit](https://github.com/transitive-bullshit/nextjs-notion-starter-kit). The [MIT license](license) covers the original template. Authors retain their rights to their articles, papers and illustrations.

@@ -97,7 +97,12 @@ test('New child pages need no Git change and remain addressable after a rename',
   const id = '12345678-1111-2222-3333-9876543210ab'
   const root = article(['body'], { id })
   const body = item('body', 'text', 'What changed?', { parent_id: id })
-  const entry = publishedEntry(root, index(body))
+  const entry = publishedEntry(
+    root,
+    index(body),
+    undefined,
+    Date.parse('2026-12-27T00:00Z')
+  )
   assert.equal(entry.slug, 'an-editable-title-9876543210ab')
   assert.equal(entry.description, 'What changed?')
   assert.equal(entry.date, '2026-12-27')
@@ -232,4 +237,143 @@ test('The migration binds each old public blog URL once, with a separate reading
   )
   assert.equal(new Set(Object.values(published)).size, keys.length)
   assert.ok(Object.values(published).every((id) => /^[a-f0-9-]{36}$/.test(id)))
+})
+
+test('Guides separate language-specific metadata, nested paragraphs and examples', () => {
+  const en = item('en', 'text', 'Check the shape', { content: ['detail'] })
+  const detail = item('detail', 'bulleted_list', 'English detail', {
+    parent_id: 'en'
+  })
+  const zh = item('zh', 'text', '核对张量形状')
+  const head = item('heading', 'header', '中文')
+  const meta = [
+    item('date', 'text', '2026-01-01 · AI Infra'),
+    item('summary', 'quote', 'Intro'),
+    item('title', 'text', '中文 · 课程'),
+    item('intro', 'quote', '介绍')
+  ]
+  const widget = (id) =>
+    item(id, 'text', '', {
+      properties: {
+        title: [
+          [
+            'Example',
+            [['a', 'https://www.yonghaigong.top/mha-mqa-gqa#example']]
+          ]
+        ]
+      }
+    })
+  const body = [...meta, en, widget('enWidget'), head, zh, widget('zhWidget')]
+  const root = article(body.map((b) => b.id))
+  const tree = index(root, detail, ...body)
+  const entry = publishedEntry(
+    root,
+    tree,
+    undefined,
+    Date.parse('2026-03-01T15:00Z')
+  )
+  assert.equal(entry.zhTitle, '课程')
+  assert.equal(entry.zhDescription, '介绍')
+  assert.equal(entry.description, 'Intro')
+  const english = publicBlocks(root, tree, 'mha-mqa-gqa')
+  const chinese = publicBlocks(root, tree, 'mha-mqa-gqa', true)
+  assert.deepEqual(
+    english.map((b) => b.id),
+    ['root', 'en', 'detail', 'enWidget']
+  )
+  assert.deepEqual(
+    chinese.map((b) => b.id),
+    ['root', 'zh', 'zhWidget']
+  )
+  assert.equal(chinese.at(-1).type, 'button')
+  tree.delete('heading')
+  assert.throws(
+    () => publicBlocks(root, tree, 'mha-mqa-gqa'),
+    /Missing Chinese/
+  )
+})
+
+test('A weekly collection preserves both annotations and discards notebook references', () => {
+  const note = (s) => item('t', 'text', s)
+  const link = (url) =>
+    item('l', 'text', '', {
+      properties: { title: [['Paper', [['a', url]]], [' · Authors']] }
+    })
+  const issue = parseReading([
+    note('2026-12-20 · Two links | 两篇论文'),
+    note('Context'),
+    note('中文 · 背景'),
+    link('https://gemini.google.com/notebook/hidden'),
+    note('Blocked annotation before the first paper'),
+    note('中文 · 不可出现'),
+    link('https://arxiv.org/abs/2305.13245'),
+    note('Score'),
+    note('中文 · 评分'),
+    link('https://notebooklm.google.com/notebook/hidden'),
+    note('Not a source'),
+    note('中文 · 不可出现')
+  ])[0]
+  assert.deepEqual(
+    [issue.title, issue.zhTitle, issue.intro, issue.zhIntro],
+    ['Two links', '两篇论文', 'Context', '背景']
+  )
+  assert.equal(issue.papers.length, 1)
+  assert.equal(issue.papers[0].text, 'Score')
+  assert.equal(issue.papers[0].zhText, '评分')
+  assert.doesNotMatch(JSON.stringify(issue), /hidden|不可出现|Not a source/)
+  for (const host of [
+    'app.notion.com',
+    'notion.so',
+    'example.notion.site',
+    'gemini.google.com',
+    'drive.google.com',
+    'localhost'
+  ])
+    assert.equal(webUrl('https://' + host + '/private'), '')
+})
+
+test('A bare workspace link is removed from display text and metadata', () => {
+  const url = 'https://app.notion.com/p/confidential'
+  const root = article(['intro', 'second'])
+  const intro = item('intro', 'text', 'Read the paper. ' + url)
+  const second = item('second', 'text', '', {
+    properties: { title: [[url, [['a', url]]], ['Continue reading.']] }
+  })
+  const blocks = index(root, intro, second)
+  const entry = publishedEntry(
+    root,
+    blocks,
+    undefined,
+    Date.parse('2026-12-27T15:00Z')
+  )
+  const body = publicBlocks(root, blocks, 'demo')
+  assert.equal(entry.description, 'Read the paper.')
+  assert.doesNotMatch(JSON.stringify(body), /confidential|notion\.com/)
+  assert.match(JSON.stringify(body), /Continue reading\./)
+})
+
+test('Newest same-day issue appears first and blocked annotations stay out of its introduction', () => {
+  const line = (s) => item('p', 'text', s)
+  const issues = parseReading([
+    line('2026-12-27 · First | 首期'),
+    line('https://arxiv.org/abs/2310.07240'),
+    line('Summary A'),
+    line('2026-12-27 · Second | 第二期'),
+    line('https://drive.google.com/file/d/hidden'),
+    line('Blocked paragraph'),
+    line('中文 · 被过滤的段落'),
+    line('https://arxiv.org/pdf/2310.07240v1.pdf'),
+    line('Duplicate source'),
+    line('https://arxiv.org/abs/2305.13245'),
+    line('Summary B'),
+    line('中文 · 第二篇')
+  ])
+  assert.deepEqual(
+    issues.map((i) => i.title),
+    ['Second', 'First']
+  )
+  assert.equal(issues[0].intro, '')
+  assert.equal(issues[0].zhIntro, undefined)
+  assert.equal(issues[0].papers[0].zhText, '第二篇')
+  assert.doesNotMatch(JSON.stringify(issues), /Blocked|过滤|Duplicate|hidden/)
 })

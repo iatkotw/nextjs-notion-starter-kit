@@ -1,0 +1,210 @@
+[
+  {
+    "slug": "mha-mqa-gqa",
+    "track": "kv-cache-management",
+    "order": 1,
+    "title": "How many bytes does one token leave behind?",
+    "zhTitle": "一个 token 会留下多少缓存？",
+    "description": "Derive KV memory for MHA, GQA and MQA, then check the result against a simple calculator.",
+    "zhDescription": "从注意力张量的形状推导 MHA、GQA 和 MQA 的缓存占用，再用交互算例核对。",
+    "tags": [
+      "MHA",
+      "MQA",
+      "GQA",
+      "KV cache",
+      "memory",
+      "attention"
+    ]
+  },
+  {
+    "slug": "mla-latent-cache",
+    "track": "kv-cache-management",
+    "order": 2,
+    "title": "What does MLA cache?",
+    "zhTitle": "MLA 究竟缓存了什么？",
+    "description": "A worked example of latent KV compression, weight absorption and the extra positional key in DeepSeek-V2.",
+    "zhDescription": "从一个算例理解低秩联合压缩、矩阵吸收，以及 DeepSeek-V2 为什么需要额外的位置键。",
+    "tags": [
+      "MLA",
+      "DeepSeek-V2",
+      "RoPE",
+      "latent KV",
+      "compression"
+    ]
+  },
+  {
+    "slug": "paged-attention-and-prefixes",
+    "track": "kv-cache-management",
+    "order": 3,
+    "title": "Which KV blocks can two requests share?",
+    "zhTitle": "两个请求能共享哪些 KV 块？",
+    "description": "Follow a ten-token prefix through a block table, a branch and an eviction.",
+    "zhDescription": "沿着一个十 token 前缀，观察块表、分支写入和缓存回收。",
+    "tags": [
+      "PagedAttention",
+      "prefix caching",
+      "vLLM",
+      "copy-on-write",
+      "eviction"
+    ]
+  },
+  {
+    "slug": "kv-cache-tiers",
+    "track": "kv-cache-management",
+    "order": 4,
+    "title": "When is a cache hit slower than a miss?",
+    "zhTitle": "缓存命中何时比未命中更慢？",
+    "description": "Compare recomputation with a tiered fetch and design a benchmark that notices queueing and tail latency.",
+    "zhDescription": "比较重算与分层取回的成本，设计能观察排队和尾延迟的实验。",
+    "tags": [
+      "HiCache",
+      "CacheBlend",
+      "offloading",
+      "TTFT",
+      "prefill",
+      "eviction",
+      "KV cache"
+    ]
+  },
+  {
+    "slug": "decoder-from-shapes",
+    "track": "ai-infra",
+    "order": 1,
+    "title": "Read a decoder through its tensor shapes",
+    "zhTitle": "从张量形状读懂解码器",
+    "description": "Trace four tokens from embeddings to vocabulary scores through a Llama-style decoder block.",
+    "zhDescription": "沿着四个 token 的计算路径，从嵌入、注意力和门控前馈层一直推到词表分数。",
+    "tags": [
+      "Transformer",
+      "Llama",
+      "SwiGLU",
+      "RMSNorm",
+      "RoPE",
+      "decoder"
+    ]
+  },
+  {
+    "slug": "moe-routing",
+    "track": "ai-infra",
+    "order": 2,
+    "title": "Where do the tokens go in a mixture of experts?",
+    "zhTitle": "MoE 里的 token 去了哪里？",
+    "description": "Route a batch through four experts and see how imbalance affects capacity, communication and latency.",
+    "zhDescription": "把一批 token 路由到四个专家，观察负载失衡如何影响容量、通信和延迟。",
+    "tags": [
+      "MoE",
+      "experts",
+      "routing",
+      "all-to-all",
+      "DeepSeek",
+      "load balance"
+    ]
+  },
+  {
+    "slug": "training-step",
+    "track": "ai-infra",
+    "order": 3,
+    "title": "What fits in a training step?",
+    "zhTitle": "一次训练迭代装得下什么？",
+    "description": "Start with shifted labels, budget the optimizer state of a 7B model and choose a dimension to split.",
+    "zhDescription": "从错位标签开始，估算 7B 模型的优化器开销，再判断应该沿哪一维切分。",
+    "tags": [
+      "training",
+      "pretraining",
+      "post-training",
+      "DP",
+      "TP",
+      "PP",
+      "ZeRO",
+      "optimizer",
+      "instruction tuning"
+    ]
+  },
+  {
+    "slug": "prefill-and-decode",
+    "track": "ai-infra",
+    "order": 4,
+    "title": "A request’s first token and its next hundred",
+    "zhTitle": "从第一个 token 到后面一百个",
+    "description": "Build a latency timeline and see where batching, chunked prefill and speculative decoding help.",
+    "zhDescription": "沿请求时间线理解批处理、分块预填充和推测解码分别能省下哪一段时间。",
+    "tags": [
+      "prefill",
+      "decode",
+      "FlashAttention",
+      "TTFT",
+      "ITL",
+      "TPOT",
+      "batching",
+      "speculative decoding"
+    ]
+  },
+  {
+    "slug": "agent-loop",
+    "track": "agent-infra",
+    "order": 1,
+    "title": "A single agent that knows when to stop",
+    "zhTitle": "一个知道何时停下的单 Agent",
+    "description": "Trace a citation checker from a fixed workflow to a bounded tool loop, including its failure path.",
+    "zhDescription": "从固定工作流走到有边界的工具循环，跟踪引用核对程序成功和失败时的行为。",
+    "tags": [
+      "agent",
+      "workflow",
+      "ReAct",
+      "tools",
+      "controller",
+      "stop condition"
+    ]
+  },
+  {
+    "slug": "agent-harness",
+    "track": "agent-infra",
+    "order": 2,
+    "title": "What belongs in an agent harness?",
+    "zhTitle": "Agent Harness 应该负责什么？",
+    "description": "Design a tool boundary, a context budget and a checkpoint that survives a restart.",
+    "zhDescription": "为工具划定边界，分配上下文预算，设计能经受中断重启的检查点。",
+    "tags": [
+      "harness",
+      "MCP",
+      "context engineering",
+      "checkpoint",
+      "idempotency",
+      "tools"
+    ]
+  },
+  {
+    "slug": "multi-agent-coordination",
+    "track": "agent-infra",
+    "order": 3,
+    "title": "When should one agent become a team?",
+    "zhTitle": "单 Agent 何时值得拆成多 Agent？",
+    "description": "Compare a sequential run with independent workers, then decide who owns the final answer.",
+    "zhDescription": "比较串行执行和独立工作者并行核验，明确交接之后由谁负责最终答案。",
+    "tags": [
+      "multi-agent",
+      "orchestrator",
+      "handoff",
+      "parallelism",
+      "workers",
+      "agents as tools"
+    ]
+  },
+  {
+    "slug": "evaluating-agents",
+    "track": "agent-infra",
+    "order": 4,
+    "title": "Did the agent finish the job?",
+    "zhTitle": "Agent 真的完成任务了吗？",
+    "description": "Build a small evaluation suite and distinguish one lucky success from repeatable performance.",
+    "zhDescription": "设计一组小型评测，区分偶尔答对和多次运行都能可靠完成。",
+    "tags": [
+      "evaluation",
+      "traces",
+      "pass@k",
+      "reliability",
+      "cost",
+      "agent evals"
+    ]
+  }
+]

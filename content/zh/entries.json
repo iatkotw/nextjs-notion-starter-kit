@@ -1,0 +1,114 @@
+{
+  "about": [
+    "关于",
+    "研究方向、个人简介与已公开的论文。"
+  ],
+  "contact": [
+    "联系",
+    "电子邮件与 GitHub。"
+  ],
+  "deep-learning": [
+    "深度学习",
+    "《动手学深度学习》课程资料。"
+  ],
+  "efficient-llm-inference-episode-1": [
+    "大模型高效推理（一）",
+    "长序列注意力的分块、通信与显存优化。"
+  ],
+  "federated-learning": [
+    "联邦学习",
+    "联邦训练的流程、分类和开放问题。"
+  ],
+  "game-theory": [
+    "博弈论",
+    "从两台推理服务器理解纳什均衡与相关策略。"
+  ],
+  "gumbel-softmax": [
+    "Gumbel-Softmax 与离散采样",
+    "从一个分类选择理解采样、温度和梯度。"
+  ],
+  "huggingface": [
+    "Hugging Face 命令行",
+    "登录、文件传输与缓存管理。"
+  ],
+  "llm-large-language-model": [
+    "大语言模型（LLM）",
+    "Transformer、模型轻量化和推理笔记索引。"
+  ],
+  "meta-llama-family": [
+    "Meta Llama 系列模型",
+    "从 RMSNorm 和 RoPE 到 GQA 与 SwiGLU。"
+  ],
+  "model-context-protocol-mcp": [
+    "模型上下文协议（MCP）",
+    "MCP 的宿主、客户端、服务器及工具接口。"
+  ],
+  "notes": [
+    "笔记",
+    "研究笔记、课程资料与常用命令。"
+  ],
+  "online-softmax": [
+    "在线 Softmax",
+    "分块注意力怎样增量计算归一化因子。"
+  ],
+  "operator": [
+    "算子与近端算法",
+    "凸优化中的不动点、非扩张算子和近端算法。"
+  ],
+  "optimization": [
+    "优化方法",
+    "优化算法与数学推导。"
+  ],
+  "overview-of-large-model-lightweighting-techniques": [
+    "大模型轻量化技术概览",
+    "量化、剪枝与知识蒸馏如何降低部署成本。"
+  ],
+  "personalized-federated-learning": [
+    "个性化联邦学习",
+    "Ditto 如何用全局模型约束个性化预测器。"
+  ],
+  "scp": [
+    "SCP 文件传输",
+    "在本地与远程主机之间复制文件。"
+  ],
+  "screen": [
+    "Screen 终端会话",
+    "创建、分离与恢复终端会话。"
+  ],
+  "statistical-learning": [
+    "统计学习",
+    "样本汇总准确率、客户端平均值与新客户端评估。"
+  ],
+  "subgradient-methods": [
+    "次梯度法",
+    "非光滑凸优化的迭代方法与步长选择。"
+  ],
+  "termux": [
+    "Termux 与移动端推理",
+    "在 Android 终端上运行本地模型。"
+  ],
+  "understanding-transformer": [
+    "理解 Transformer",
+    "从嵌入层、位置编码到多头注意力。"
+  ],
+  "understanding-transformerkv-cache": [
+    "理解 Transformer 的 KV 缓存",
+    "推导 KV 缓存的显存占用与节省的计算量。"
+  ],
+  "understanding-transformerstatistics": [
+    "理解 Transformer 的资源开销",
+    "估算参数量、激活显存和训练与推理的计算量。"
+  ],
+  "consensus-admm": [
+    "逐轮理解共识 ADMM",
+    "用两个工作节点追踪局部解、对偶变量和残差。"
+  ],
+  "fedavg-client-drift": [
+    "本地更新步数如何改变 FedAvg",
+    "两个客户端各自降低损失，全局模型为何偏离最优点？"
+  ],
+  "efficient-llm-inference-episode-2": [
+    "什么时候应该重算 KV 缓存？",
+    "逐字节比较取回缓存前缀和重新执行预填充的代价。"
+  ]
+}

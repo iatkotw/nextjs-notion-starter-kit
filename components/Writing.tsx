@@ -1,16 +1,18 @@
 import * as React from 'react'
 import Link from 'next/link'
 
+import { label, topicName, useChinese } from '@/lib/locale'
 import { type Entry, formatDate, matches, topic } from '@/lib/writing'
 
 import { Icon } from './Icons'
 
 function Metadata({ entry }: { entry: Entry }) {
+  const zh = useChinese()
   return (
     <div className='metadata'>
-      <span>{topic(entry)}</span>
+      <span>{topicName(entry, zh)}</span>
       <i aria-hidden='true' />
-      <time dateTime={entry.date}>{formatDate(entry.date)}</time>
+      <time dateTime={entry.date}>{formatDate(entry.date, zh)}</time>
     </div>
   )
 }
@@ -43,14 +45,15 @@ export function Highlights({ items }: { items: Entry[] }) {
 }
 
 export function PostList({ items }: { items: Entry[] }) {
+  const zh = useChinese()
   return (
     <ul className='post-list'>
       {items.map((item) => (
         <li key={item.slug}>
           <Link href={'/' + item.slug} prefetch={false}>
-            <time dateTime={item.date}>{formatDate(item.date)}</time>
+            <time dateTime={item.date}>{formatDate(item.date, zh)}</time>
             <span className='post-title'>{item.title}</span>
-            <span className='topic'>{topic(item)}</span>
+            <span className='topic'>{topicName(item, zh)}</span>
             <Icon name='arrow' size={19} />
           </Link>
         </li>
@@ -60,6 +63,7 @@ export function PostList({ items }: { items: Entry[] }) {
 }
 
 export function Archive({ items }: { items: Entry[] }) {
+  const zh = useChinese()
   const [filter, setFilter] = React.useState('All topics')
   const [query, setQuery] = React.useState('')
   const topics = ['All topics', ...new Set(items.map(topic))]
@@ -71,33 +75,35 @@ export function Archive({ items }: { items: Entry[] }) {
   const years = [...new Set(visible.map((item) => item.date.slice(0, 4)))]
   return (
     <div className='wrap inside archive'>
-      <h1>Blog</h1>
+      <h1>{zh ? '博客' : 'Blog'}</h1>
       <div className='filters'>
         <label className='filter-query'>
           <Icon name='search' size={19} />
           <input
             type='search'
             value={query}
-            placeholder='Find a post…'
-            aria-label='Find a post'
+            placeholder={zh ? '搜索博客…' : 'Find a post…'}
+            aria-label={zh ? '搜索博客' : 'Find a post'}
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
         <label className='filter-topic'>
           <select
             value={filter}
-            aria-label='Filter by topic'
+            aria-label={zh ? '按主题筛选' : 'Filter by topic'}
             onChange={(e) => setFilter(e.target.value)}
           >
             {topics.map((name) => (
-              <option key={name}>{name}</option>
+              <option value={name} key={name}>
+                {zh && name === 'All topics' ? '全部主题' : label(name, zh)}
+              </option>
             ))}
           </select>
           <Icon name='down' size={16} />
         </label>
       </div>
       <span className='sr-only' role='status'>
-        {visible.length} posts
+        {visible.length} {zh ? '篇文章' : 'posts'}
       </span>
       {years.map((year) => (
         <section key={year} className='year'>
@@ -109,7 +115,9 @@ export function Archive({ items }: { items: Entry[] }) {
       ))}
       {!visible.length && (
         <div className='no-results'>
-          <p>No posts match those filters.</p>
+          <p>
+            {zh ? '没有符合筛选条件的文章。' : 'No posts match those filters.'}
+          </p>
           <button
             type='button'
             onClick={() => {
@@ -117,7 +125,7 @@ export function Archive({ items }: { items: Entry[] }) {
               setQuery('')
             }}
           >
-            Clear filters
+            {zh ? '清除筛选' : 'Clear filters'}
           </button>
         </div>
       )}

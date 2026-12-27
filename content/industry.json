@@ -1,0 +1,122 @@
+[
+  {
+    "date": "2026-12-23",
+    "title": "Looped layers change the KV budget",
+    "zhTitle": "循环层改变了 KV 预算",
+    "intro": "",
+    "papers": [
+      {
+        "by": "vLLM",
+        "label": "GLM-5.4 on vLLM",
+        "url": "https://vllm.ai/blog/2026-12-23-glm54-day0",
+        "text": "The vLLM team describes how GLM-5.4 runs 28 middle layers twice. The second pass shares weights with the first and keeps its own recent window of 128 tokens. For memory estimates, sketch the cache retained by each pass before multiplying by the number of stored layers.",
+        "zhText": "vLLM 团队介绍了 GLM-5.4 怎样把中间的 28 层执行两次。第二次执行复用第一次的权重，并为自己保留最近 128 个 token 的窗口。估算显存时，先画出每次执行保留了哪些缓存，再决定层数该怎么乘。"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "title": "Route individual turns of an agent session",
+    "zhTitle": "按 Agent 的每轮任务选择模型",
+    "intro": "",
+    "papers": [
+      {
+        "by": "vLLM",
+        "label": "Semantic Router recipes",
+        "url": "https://vllm.ai/blog/2026-12-21-vllm-sr-recipes",
+        "text": "vLLM published routing configurations for multi-turn agent workloads. A session can include planning, tool use and summarization. Compare a fixed model with a per-turn routing policy on the same tasks and check both completion rate and prefix reuse after each switch.",
+        "zhText": "vLLM 发布了面向多轮 Agent 任务的路由配置。一次会话可能包含规划、工具调用和摘要。可以在同一组任务上比较固定模型和逐轮路由，记录任务完成率，并检查切换之后还能复用多少前缀。"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "title": "Dynamo moves next to the inference engine",
+    "zhTitle": "Dynamo 与推理引擎分容器部署",
+    "intro": "",
+    "papers": [
+      {
+        "by": "NVIDIA",
+        "label": "Dynamo 1.8.0",
+        "url": "https://developer.nvidia.com/blog/run-any-inference-engine-in-its-own-container-with-a-more-modular-dynamo/",
+        "text": "NVIDIA now offers a sidecar that runs beside an unmodified engine container in the same Kubernetes pod. A practical migration test is to change the engine version alone and compare request routing, cancellation and time to first token under the same traffic.",
+        "zhText": "NVIDIA 新增了 sidecar 部署方式，在同一 Kubernetes Pod 内和未经修改的推理引擎容器一起运行。评估迁移时，可以只更换引擎版本，在同一负载下检查请求路由、取消行为和首 token 延迟。"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "title": "Measure cost per completed workflow",
+    "zhTitle": "用完整工作流衡量模型成本",
+    "intro": "",
+    "papers": [
+      {
+        "by": "Google",
+        "label": "Gemini Helium",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+        "text": "Google introduced Helium for high-volume workloads, including coding and multi-step tasks. To test that positioning, replay a fixed set of tool calls and count retries, end-to-end latency and cost for every verified outcome. Token prices alone miss the cost of extra attempts.",
+        "zhText": "Google 将 Helium 定位于高请求量场景，包括编程和多步骤任务。可以回放固定的工具调用任务，比较每个通过验证的结果所需的重试次数、端到端延迟和总成本。只比较 token 单价会漏掉额外尝试的费用。"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-15",
+    "title": "How far can a research team parallelize?",
+    "zhTitle": "研究型 Agent 团队能并行到什么程度？",
+    "intro": "",
+    "papers": [
+      {
+        "by": "Anthropic Institute",
+        "label": "Scaling agents",
+        "url": "https://www.anthropic.com/institute/scaling-agents",
+        "text": "Anthropic combines observations of agents at work with controlled studies of teams on research tasks. Keep the two kinds of evidence separate. For a replication, fix total compute and measure how many distinct, independently validated results survive the final merge.",
+        "zhText": "Anthropic 将实际工作中的观察与研究任务上的受控实验放在同一份报告中。阅读时要区分这两类证据。复现时可以固定总计算预算，统计最终合并后有多少互不重复且经过独立验证的结果。"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-11",
+    "title": "Budget time for longer agent runs",
+    "zhTitle": "给长时间运行的 Agent 设定预算",
+    "intro": "",
+    "papers": [
+      {
+        "by": "OpenAI",
+        "label": "GPT-6.3 Astra",
+        "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+        "text": "OpenAI describes a persistent mode for longer tasks in Codex and the Responses API. If a task can run for hours, record the time to a first usable result, the final verified result and the cost of continuing between them. Keep effort settings visible when comparing models.",
+        "zhText": "OpenAI 在 Codex 和 Responses API 中介绍了面向长任务的持续运行模式。若一次任务持续数小时，要分别记录首个可用结果和最终核验结果出现的时间，以及两者之间的额外成本。比较模型时应同时列出推理强度设置。"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "title": "One router for SGLang v1",
+    "zhTitle": "SGLang v1 统一路由组件",
+    "intro": "",
+    "papers": [
+      {
+        "by": "LMSYS",
+        "label": "SGLang v1",
+        "url": "https://www.lmsys.org/blog/2026-12-04-sglang-v1/",
+        "text": "SGLang v1 replaces sgl-model-gateway with sgl-router. The launch notes identify gaps in TLS termination and rate limiting at release. For cache-aware routing, test whether repeated prompts return to a warm worker without increasing queueing for unrelated traffic.",
+        "zhText": "SGLang v1 用 sgl-router 替换了 sgl-model-gateway。发布说明列出了当时在 TLS 终止和限流上的功能差异。评估缓存感知路由时，既要观察重复提示词能否回到已有缓存的节点，也要检查其他流量的排队时间。"
+      }
+    ]
+  },
+  {
+    "date": "2026-09-10",
+    "title": "A smaller cache at two memory tiers",
+    "zhTitle": "分开看显存与固态存储的 KV 压缩",
+    "intro": "",
+    "papers": [
+      {
+        "by": "DeepSeek",
+        "label": "DeepSeek-V4.1-Flash",
+        "url": "https://api-docs.deepseek.com/news/news260910/",
+        "text": "DeepSeek reports different reductions for KV storage in HBM and on SSD relative to its previous generation. Treat these as vendor comparisons. A reproducible check needs the stored representation at each tier, a fixed context length and a measurement of reconstruction time.",
+        "zhText": "DeepSeek 报告了相对上一代模型，KV 在 HBM 和 SSD 上的两种不同存储降幅。这是厂商给出的对比。复现时需要明确每层保存的表示，固定上下文长度，并测量恢复所需的时间。"
+      }
+    ]
+  }
+]

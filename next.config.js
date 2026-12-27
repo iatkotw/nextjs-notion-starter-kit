@@ -1,6 +1,16 @@
 /** @type {import('next').NextConfig} */
 const config = {
   staticPageGenerationTimeout: 180,
+  // Render locale pairs in the same worker to share the public Notion snapshot.
+  experimental: {
+    staticGenerationMinPagesPerWorker: 256,
+    staticGenerationMaxConcurrency: 4
+  },
+  i18n: {
+    locales: ['en', 'zh'],
+    defaultLocale: 'en',
+    localeDetection: false
+  },
   poweredByHeader: false,
   async redirects() {
     return [

@@ -19,6 +19,22 @@ import { fathomConfig, fathomId, posthogConfig, posthogId } from '@/lib/config'
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter()
 
+  // Explicit links keep their locale. On the next visit to the home page,
+  // respect only a deliberate language choice, never the browser language.
+  const visited = React.useRef(false)
+  React.useEffect(() => {
+    if (!router.isReady || visited.current) return
+    visited.current = true
+    if (router.asPath !== '/' || router.locale !== 'en') return
+    try {
+      if (window.localStorage.getItem('preferredLanguage') === 'zh') {
+        void router.replace('/', undefined, { locale: 'zh' })
+      }
+    } catch {
+      /* Storage can be disabled. */
+    }
+  }, [router])
+
   React.useEffect(() => {
     let posthog: typeof import('posthog-js').default
     let active = true

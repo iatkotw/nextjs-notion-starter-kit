@@ -3,11 +3,19 @@ import { getTextContent } from 'notion-utils'
 
 import type { Entry } from './writing'
 
-export type Paper = { label: string; by: string; text: string; url: string }
+export type Paper = {
+  label: string
+  by: string
+  text: string
+  url: string
+  zhText?: string
+}
 export type Issue = {
   date: string
   title: string
   intro: string
+  zhIntro?: string
+  zhTitle?: string
   papers: Paper[]
 }
 
@@ -52,8 +60,16 @@ function datedLine(text: string) {
   return { date: m[1], label: m[2].trim() }
 }
 
+// A pasted URL is often also its own visible label. Filtering the link
+// decoration alone would still expose that label in titles and body copy.
+function safeLabel(text: string): string {
+  return text.replace(/https?:\/\/[^\s<>"'\u3000-\u303f]+/giu, (s) =>
+    webUrl(s) ? s : ''
+  )
+}
+
 export function plain(b?: Block) {
-  return getTextContent(b?.properties?.title).trim()
+  return safeLabel(getTextContent(b?.properties?.title)).trim()
 }
 
 export function metadata(page: Block, blocks: Map<string, Block>) {
@@ -67,8 +83,26 @@ export function metadata(page: Block, blocks: Map<string, Block>) {
     isChild(second, page) &&
     second.type === 'quote' &&
     !second.content?.length
-  const skip = line ? (summary ? 2 : 1) : 0
+  const leadCount = line ? (summary ? 2 : 1) : 0
+  const [localTitle, localSummary] = (page.content || [])
+    .slice(leadCount, leadCount + 2)
+    .map((id) => blocks.get(id))
+  const zhTitle =
+    (isChild(localTitle, page) &&
+      localTitle.type === 'text' &&
+      plain(localTitle).match(/^中文\s*·\s*(.+)$/)?.[1]) ||
+    ''
+  const zhDescription =
+    (zhTitle &&
+      isChild(localSummary, page) &&
+      localSummary.type === 'quote' &&
+      !localSummary.content?.length &&
+      plain(localSummary)) ||
+    ''
+  const skip = leadCount + (zhTitle ? (zhDescription ? 2 : 1) : 0)
   return {
+    zhTitle,
+    zhDescription,
     date: line ? line.date : '',
     label: line ? line.label : '',
     description: summary ? plain(second) : '',
@@ -122,6 +156,9 @@ export function publishedEntry(
     id: page.id,
     slug: original?.slug || postSlug(title, page.id),
     title,
+    ...(meta.zhTitle
+      ? { zhTitle: meta.zhTitle, zhDescription: meta.zhDescription }
+      : {}),
     group: 'Blog',
     tags,
     subject,
@@ -140,6 +177,12 @@ export function webUrl(raw: string) {
       url.password
     )
       return ''
+    if (
+      /^(?:localhost|127\.0\.0\.1|\[::1\])$|(?:^|\.)(?:notion\.(?:com|so|site)|gemini\.google\.com|notebooklm\.google\.com|drive\.google\.com|docs\.google\.com|icloud\.com)$/i.test(
+        url.hostname.replace(/\.$/, '')
+      )
+    )
+      return ''
     return url.href
   } catch {
     return ''
@@ -150,7 +193,8 @@ export function firstLink(parts: Decoration[] = []) {
   for (const [label, styles] of parts) {
     const link = styles?.find((s) => s[0] === 'a')
     const url = webUrl(link?.[1] || label)
-    if (url) return { label: label.trim(), url }
+    const display = safeLabel(label).trim()
+    if (url && display) return { label: display, url }
   }
   return null
 }
@@ -177,6 +221,7 @@ export function parseReading(blocks: Block[]): Issue[] {
   const issues: Issue[] = []
   const seen = new Set<string>()
   let issue: Issue, paper: Paper
+  let skipping = false
   for (const b of blocks) {
     if (
       !b ||
@@ -191,29 +236,48 @@ export function parseReading(blocks: Block[]): Issue[] {
       ].includes(b.type)
     )
       continue
-    const text = plain(b)
-    if (!text) continue
+    const raw = getTextContent(b.properties?.title).trim()
+    if (!raw) continue
+    const text = safeLabel(raw)
     const head = datedLine(text)
     if (head) {
-      issue = { date: head.date, title: head.label, intro: '', papers: [] }
+      const [title, zhTitle] = head.label.split(/\s+\|\s+/, 2)
+      issue = {
+        date: head.date,
+        title,
+        ...(zhTitle ? { zhTitle } : {}),
+        intro: '',
+        papers: []
+      }
       issues.push(issue)
       paper = null
+      skipping = false
       continue
     }
     if (!issue) continue
     const link = firstLink(b.properties?.title)
+    const linked = b.properties?.title?.[0]?.[1]?.some((s) => s[0] === 'a')
+    // Ignore an unsupported source and its description as one unit.
+    if (!link && (linked || /^https?:\/\//i.test(raw))) {
+      paper = null
+      skipping = true
+      continue
+    }
+    if (!text || (skipping && (!link || !text.startsWith(link.label)))) continue
+    const zh = text.match(/^中文\s*·\s*(.+)$/s)?.[1]
+    if (zh) {
+      if (paper) paper.zhText = [paper.zhText, zh].filter(Boolean).join('\n')
+      else if (!issue.papers.length) issue.zhIntro = zh
+      continue
+    }
     if (link && text.startsWith(link.label)) {
-      const host = new URL(link.url).hostname
       const key = sourceKey(link.url)
-      if (
-        seen.has(key) ||
-        /(^|\.)(notion\.(com|so|site)|gemini\.google\.com|notebooklm\.google\.com)$/i.test(
-          host
-        )
-      ) {
+      if (seen.has(key)) {
         paper = null
+        skipping = true
         continue
       }
+      skipping = false
       seen.add(key)
       const by = text.slice(link.label.length).replace(/^\s*[·|–—-]?\s*/, '')
       paper = { ...link, by, text: '' }
@@ -222,10 +286,17 @@ export function parseReading(blocks: Block[]): Issue[] {
     else if (!issue.papers.length)
       issue.intro = [issue.intro, text].filter(Boolean).join('\n')
   }
-  return issues
-    .map((issue) => ({ ...issue, papers: issue.papers.filter((p) => p.text) }))
-    .filter((i) => i.papers.length > 0)
-    .sort((a, b) => b.date.localeCompare(a.date))
+  return (
+    issues
+      .map((issue) => ({
+        ...issue,
+        papers: issue.papers.filter((p) => p.text)
+      }))
+      .filter((i) => i.papers.length > 0)
+      // Editors append collections. Show the later addition first on a tie.
+      .reverse()
+      .sort((a, b) => b.date.localeCompare(a.date))
+  )
 }
 
 // The import preserves LaTeX source in inline code spans. Also accept native
@@ -252,7 +323,8 @@ function inlineText(parts: Decoration[], math: boolean): Decoration[] {
         clean.push([s[0]] as typeof s)
       else if (s[0] === 'h' && typeof s[1] === 'string') clean.push(['h', s[1]])
     }
-    return clean.length ? [text, clean] : [text]
+    const label = safeLabel(text)
+    return clean.length ? [label, clean] : [label]
   })
 }
 
@@ -303,7 +375,10 @@ const interactive = new Set([
   'gumbel-softmax',
   'fedavg-client-drift',
   'consensus-admm',
-  'efficient-llm-inference-episode-2'
+  'efficient-llm-inference-episode-2',
+  'mha-mqa-gqa',
+  'moe-routing',
+  'multi-agent-coordination'
 ])
 
 function publicImage(source: string) {
@@ -319,9 +394,25 @@ function publicImage(source: string) {
 export function publicBlocks(
   root: Block,
   tree: Map<string, Block>,
-  slug: string
+  slug: string,
+  zh = false
 ): Block[] {
-  const { skip } = metadata(root, tree)
+  const { skip, zhTitle } = metadata(root, tree)
+  const ids = (root.content || []).slice(skip)
+  const split = ids.findIndex((id) => {
+    const h = tree.get(id)
+    return (
+      isChild(h, root) &&
+      ['header', 'sub_header', 'sub_sub_header'].includes(h.type) &&
+      plain(h) === '中文'
+    )
+  })
+  // A single language is serialized. A bilingual page with a broken divider
+  // should be fixed in Notion rather than concatenating the two editions.
+  if (zhTitle && split < 0)
+    throw new Error('Missing Chinese section heading on ' + slug)
+  const selected =
+    split < 0 ? ids : zh ? ids.slice(split + 1) : ids.slice(0, split)
   const result: Block[] = []
   const seen = new Set<string>()
   let added = false
@@ -347,7 +438,7 @@ export function publicBlocks(
       out.type = 'equation'
       out.properties = { title: [[display[1].trim()]] }
     } else if (top) {
-      out.properties = { title: [[plain(b)]] }
+      out.properties = { title: [[zh && zhTitle ? zhTitle : plain(b)]] }
     } else {
       const props: Record<string, Decoration[]> = {}
       for (const [field, parts] of Object.entries(b.properties || {})) {
@@ -378,9 +469,9 @@ export function publicBlocks(
     }
     result.push(out)
     if (b.content?.length)
-      out.content = b.content
-        .slice(top ? skip : 0)
-        .filter((id) => visit(tree.get(id), b))
+      out.content = (top ? selected : b.content).filter((id) =>
+        visit(tree.get(id), b)
+      )
     return true
   }
   visit(root)

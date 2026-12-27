@@ -1,16 +1,18 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
+import { useChinese } from '@/lib/locale'
 import type { Issue } from '@/lib/publication'
 import { formatDate } from '@/lib/writing'
 
 import { Icon } from './Icons'
 
 export function ReadingPreview({ issue }: { issue: Issue }) {
+  const zh = useChinese()
   return (
     <Link href='/reading' className='reading-preview' prefetch={false}>
       <span className='reading-label'>
-        <Icon name='book' size={19} /> Reading
+        <Icon name='book' size={19} /> {zh ? '论文导读' : 'Reading'}
       </span>
       <span className='reading-preview-text'>
         <strong>{issue.title}</strong>
@@ -29,11 +31,21 @@ export function ReadingPreview({ issue }: { issue: Issue }) {
 
 export function ReadingList({
   issues,
+  watch = false,
   title
 }: {
   issues: Issue[]
+  watch?: boolean
   title: string
 }) {
+  const zh = useChinese()
+  const searchLabel = watch
+    ? zh
+      ? '搜索动态或机构'
+      : 'Find a release or team'
+    : zh
+    ? '搜索论文'
+    : 'Find a paper'
   const [query, setQuery] = useState('')
   const words = query.toLowerCase().trim().split(/\s+/)
   const filtered = issues
@@ -49,12 +61,24 @@ export function ReadingList({
     .filter((i) => i.papers.length > 0)
   const count = filtered.reduce((n, i) => n + i.papers.length, 0)
   return (
-    <div className='wrap inside reading-list'>
+    <div className={'wrap inside reading-list' + (watch ? ' watch' : '')}>
+      {watch && (
+        <Link href='/topics' className='text-link'>
+          <Icon name='left' size={16} />
+          {zh ? '全部专题' : 'All topics'}
+        </Link>
+      )}
       <header className='reading-intro'>
         <div>
           <h1>{title}</h1>
           <p className='lede'>
-            Each collection explores one research question.
+            {watch
+              ? zh
+                ? '关注模型、推理系统与 Agent 工具。日期以原始发布为准。'
+                : 'Models, serving systems and agent tools, dated by the original release.'
+              : zh
+              ? '每期从一个研究问题出发，串起几篇值得对照阅读的论文。'
+              : 'Each collection explores one research question.'}
           </p>
         </div>
         <div className='filters'>
@@ -62,8 +86,8 @@ export function ReadingList({
             <Icon name='search' size={18} />
             <input
               type='search'
-              placeholder='Find a paper…'
-              aria-label='Find a paper'
+              placeholder={searchLabel + '…'}
+              aria-label={searchLabel}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -71,14 +95,25 @@ export function ReadingList({
         </div>
       </header>
       <span className='sr-only' aria-live='polite'>
-        {count} {count === 1 ? 'paper' : 'papers'}
+        {count}{' '}
+        {zh
+          ? watch
+            ? '条动态'
+            : '篇论文'
+          : watch
+          ? count === 1
+            ? 'update'
+            : 'updates'
+          : count === 1
+          ? 'paper'
+          : 'papers'}
       </span>
       {filtered.map((issue) => (
         <section key={issue.date + issue.title} className='reading-issue'>
           <header>
-            <time dateTime={issue.date}>{formatDate(issue.date)}</time>
+            <time dateTime={issue.date}>{formatDate(issue.date, zh)}</time>
             <h2>{issue.title}</h2>
-            <p>{issue.intro}</p>
+            {issue.intro && <p>{issue.intro}</p>}
           </header>
           <ol className='paper-list'>
             {issue.papers.map((p) => (
@@ -99,12 +134,18 @@ export function ReadingList({
         <div className='no-results'>
           <p>
             {issues.length
-              ? 'No papers match this search.'
-              : 'The next reading list will appear here.'}
+              ? zh
+                ? '没有匹配的内容。'
+                : watch
+                ? 'No updates match this search.'
+                : 'No papers match this search.'
+              : zh
+              ? '下一期内容将在这里显示。'
+              : 'The next collection will appear here.'}
           </p>
           {query && (
             <button type='button' onClick={() => setQuery('')}>
-              Clear search
+              {zh ? '清除搜索' : 'Clear search'}
             </button>
           )}
         </div>

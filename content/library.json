@@ -1,0 +1,37 @@
+{
+  "id": "443ad269-520a-803f-b9f0-e5898386bf59",
+  "folders": {
+    "agent-infra": "443ad269-520a-8175-8141-e780ffe893ae",
+    "ai-infra": "443ad269-520a-8128-a8c6-e30ec3da08e2",
+    "translations": "443ad269-520a-8112-8dde-eeffe8d3509e",
+    "kv-cache-management": "443ad269-520a-813c-8f6a-d3f7de3cc7e0"
+  },
+  "articles": {
+    "agent-loop": "443ad269-520a-8165-a059-e73b4aad98f9",
+    "agent-harness": "443ad269-520a-81cc-b646-fec3691192be",
+    "multi-agent-coordination": "443ad269-520a-815b-93fa-f29a7243057b",
+    "evaluating-agents": "443ad269-520a-8182-a81a-d7414f04e58e",
+    "decoder-from-shapes": "443ad269-520a-81c2-8b23-c3f35f646782",
+    "moe-routing": "443ad269-520a-817d-a5f8-f6706238407d",
+    "training-step": "443ad269-520a-81c9-ac95-eba8f7a72f0c",
+    "prefill-and-decode": "443ad269-520a-8158-813c-cc33e5d050d8",
+    "zh/gumbel-softmax": "443ad269-520a-813b-ae74-e8128a104740",
+    "zh/meta-llama-family": "443ad269-520a-8196-bd5a-c375728434c2",
+    "zh/efficient-llm-inference-episode-2": "443ad269-520a-81c9-ac5a-f3c59c0b94ff",
+    "zh/online-softmax": "443ad269-520a-816f-831b-e03a6febd0c1",
+    "zh/overview-of-large-model-lightweighting-techniques": "443ad269-520a-8144-8da8-fa2a001b7676",
+    "zh/efficient-llm-inference-episode-1": "443ad269-520a-81bf-b7ae-faca0c05dae5",
+    "zh/fedavg-client-drift": "443ad269-520a-8131-b07d-cace4aced0e9",
+    "zh/model-context-protocol-mcp": "443ad269-520a-815a-a74d-f381b0f1e9bd",
+    "zh/understanding-transformerkv-cache": "443ad269-520a-81ff-852c-f46874a0656f",
+    "zh/understanding-transformerstatistics": "443ad269-520a-81e2-8993-cc2dba299b0d",
+    "zh/understanding-transformer": "443ad269-520a-81a2-91c7-e00f62e70495",
+    "zh/operator": "443ad269-520a-81fb-9c69-f16a25f79821",
+    "zh/consensus-admm": "443ad269-520a-81e4-892d-d036ccf8f19c",
+    "mha-mqa-gqa": "443ad269-520a-81cb-8477-fafdc931da53",
+    "mla-latent-cache": "443ad269-520a-8176-a1e5-c4ecbb1d8f13",
+    "paged-attention-and-prefixes": "443ad269-520a-81ae-82e5-c8b16bcb69ea",
+    "kv-cache-tiers": "443ad269-520a-8149-9e16-d658b6b58f31",
+    "industry-watch": "443ad269-520a-816e-a2de-f3fbfcc80d72"
+  }
+}

@@ -8,38 +8,46 @@
         "label": "Grouped-query attention",
         "by": "Ainslie et al. · 2023",
         "url": "https://arxiv.org/abs/2305.13245",
-        "text": "Start with the size of a token. Several query heads can share the same key and value projections. When estimating a transfer, count the KV heads. Counting every query head charges the network for copies it never sends."
+        "text": "Start with the size of a token. Several query heads can share the same key and value projections. When estimating a transfer, count the KV heads. Counting every query head charges the network for copies it never sends.",
+        "zhText": "先算一个 token 占多少字节。若干 query 头可以共享一套 key 和 value 投影。估算传输量时要数 KV 头，按全部 query 头计算会把没有传输的副本也算进去。"
       },
       {
         "label": "PagedAttention",
         "by": "Kwon et al. · 2023",
         "url": "https://arxiv.org/abs/2309.06180",
-        "text": "A growing sequence can occupy separate physical blocks. Draw two requests that branch after the same prompt and mark the blocks they share. Then ask how much extra memory each new token requires at a block boundary."
+        "text": "A growing sequence can occupy separate physical blocks. Draw two requests that branch after the same prompt and mark the blocks they share. Then ask how much extra memory each new token requires at a block boundary.",
+        "zhText": "不断增长的序列可以占用不连续的物理块。画出两个在相同提示词后分叉的请求，标记它们共享的块。再看序列增长到块边界时，新增一个 token 需要申请多少额外显存。"
       },
       {
         "label": "Sarathi-Serve",
         "by": "Agrawal et al. · 2024",
         "url": "https://arxiv.org/abs/2403.02310",
-        "text": "A long prefill can keep a streaming request waiting for its next token. Sarathi-Serve divides the prompt into chunks so decoding can continue. Compare the longest pause in a response with the time it takes a new request to start."
+        "text": "A long prefill can keep a streaming request waiting for its next token. Sarathi-Serve divides the prompt into chunks so decoding can continue. Compare the longest pause in a response with the time it takes a new request to start.",
+        "zhText": "长提示词的预填充可能让正在输出的请求等很久。Sarathi-Serve 将提示词分块，使解码得以穿插执行。可以对照一次响应中最长的停顿与新请求启动所需的时间。"
       },
       {
         "label": "DistServe",
         "by": "Zhong et al. · 2024",
         "url": "https://arxiv.org/abs/2401.09670",
-        "text": "Separate GPUs can process prompts and generate tokens independently, but the KV state has to cross the link. Take the payload from the first paper, divide it by the available bandwidth and check how much of the time budget remains."
+        "text": "Separate GPUs can process prompts and generate tokens independently, but the KV state has to cross the link. Take the payload from the first paper, divide it by the available bandwidth and check how much of the time budget remains.",
+        "zhText": "用不同 GPU 处理提示词和生成 token，可以将两个阶段分开调度，但 KV 状态需要跨设备传输。用第一篇算出的字节数除以可用带宽，看看延迟预算还剩多少。"
       },
       {
         "label": "CacheBlend",
         "by": "Yao et al. · 2024",
         "url": "https://arxiv.org/abs/2405.16444",
-        "text": "Move a retrieved document behind another passage. Its text stays the same while the context that shaped its hidden states changes. CacheBlend selectively recomputes tokens to repair the reused cache. Compare answer quality with full prefill at the same document order."
+        "text": "Move a retrieved document behind another passage. Its text stays the same while the context that shaped its hidden states changes. CacheBlend selectively recomputes tokens to repair the reused cache. Compare answer quality with full prefill at the same document order.",
+        "zhText": "把检索到的文档移到另一段文字之后，文档本身没变，产生隐藏状态的上下文却变了。CacheBlend 通过选择性重算修复复用的缓存。评估质量时，应和相同文档顺序下的完整预填充比较。"
       },
       {
         "label": "SurroKV",
         "by": "Zhong et al. · 2026 · Preprint",
         "url": "https://arxiv.org/abs/2612.32638",
-        "text": "What if preparation starts before the request arrives? SurroKV places a fixed surrogate context before each chunk during cache construction, then discards the surrogate. Hold the online recomputation budget fixed to isolate what changed during preparation."
+        "text": "What if preparation starts before the request arrives? SurroKV places a fixed surrogate context before each chunk during cache construction, then discards the surrogate. Hold the online recomputation budget fixed to isolate what changed during preparation.",
+        "zhText": "如果在请求到来前就开始准备呢？SurroKV 构建缓存时在每个片段之前加入固定的替代上下文，随后将它丢弃。比较时固定在线重算预算，才能区分准备阶段的改动带来了什么。"
       }
-    ]
+    ],
+    "zhTitle": "缓存命中什么时候才有用？",
+    "zhIntro": "设想两个请求使用同一份文档。第一个把文档放在开头，第二个先放问题再放文档。它们能复用相同的 KV 吗？这六篇论文把问题分成三部分，分别看保存一个块需要多少空间、把它送到计算节点需要多久，以及上下文变化会怎样影响结果。"
   }
 ]

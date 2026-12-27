@@ -7,6 +7,7 @@ import { getTextContent, parsePageId } from 'notion-utils'
 import { NotionRenderer } from 'react-notion-x'
 
 import { rootNotionPageId, site } from '@/lib/config'
+import { localPath, useChinese } from '@/lib/locale'
 import { mapPageUrl } from '@/lib/map-page-url'
 import { recordMapFor } from '@/lib/notion-blocks'
 import { useDarkMode } from '@/lib/use-dark-mode'
@@ -15,7 +16,7 @@ import { type Entry, findEntry } from '@/lib/writing'
 import { Code } from './Code'
 import { Exercise } from './Exercise'
 
-// Only the four reviewed local widgets can be inserted by publication.ts.
+// Only reviewed local widgets can be inserted by publication.ts.
 function Example({ block }: { block: Block }) {
   return <Exercise slug={getTextContent(block.properties?.title)} />
 }
@@ -63,13 +64,31 @@ export function NotionPage({
   blocks: Block[]
   entries: Entry[]
 }) {
-  const recordMap = useMemo(() => recordMapFor(blocks), [blocks])
+  const zh = useChinese()
+  const { recordMap, paths } = useMemo(() => {
+    const paths = new Map<string, string>()
+    const raw = recordMapFor(blocks)
+    const fallback = mapPageUrl(site, raw, new URLSearchParams())
+    const pages = blocks.map((b) => {
+      if (b.type !== 'page' || b === blocks[0]) return b
+      const item =
+        findEntry(entries, b.id) || findEntry(entries, fallback(b.id).slice(1))
+      if (!item) return b
+      paths.set(parsePageId(b.id), item.slug)
+      return {
+        ...b,
+        properties: { ...b.properties, title: [[item.title]] }
+      } as Block
+    })
+    return { recordMap: recordMapFor(pages), paths }
+  }, [blocks, entries])
   const { isDarkMode } = useDarkMode()
   const fallback = mapPageUrl(site, recordMap, new URLSearchParams())
   function link(id: string) {
-    if (parsePageId(id, { uuid: false }) === rootNotionPageId) return '/'
-    const item = findEntry(entries, id)
-    return item ? '/' + item.slug : fallback(id)
+    if (parsePageId(id, { uuid: false }) === rootNotionPageId)
+      return localPath('/', zh)
+    const slug = paths.get(parsePageId(id)) || findEntry(entries, id)?.slug
+    return localPath(slug ? '/' + slug : fallback(id), zh)
   }
   return (
     <NotionRenderer

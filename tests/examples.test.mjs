@@ -3,7 +3,10 @@ import test from 'node:test'
 
 import {
   cacheBudget,
+  cacheMiB,
+  checkTimeline,
   consensus,
+  expertLoads,
   fedAvg,
   relaxedSample
 } from '../lib/examples.ts'
@@ -94,4 +97,35 @@ test('Archive lookup preserves the public Notion identifiers and topic search', 
     newArticles.filter((p) => matches(p, 'distributed optimization')).length,
     1
   )
+})
+
+test('MHA, GQA and MQA use the same width and element size', () => {
+  assert.deepEqual(
+    [32, 8, 1].map((h) => cacheMiB(8192, h)),
+    [4096, 1024, 128]
+  )
+  for (let n = 1024; n <= 32768; n += 1024)
+    assert.equal(cacheMiB(n, 8), cacheMiB(n * 2, 4))
+})
+test('Top-1 routing conserves tokens and counts only assignments above capacity', () => {
+  for (let a = 4; a <= 16; a++)
+    for (let cap = 4; cap <= 12; cap++) {
+      const r = expertLoads(a, cap)
+      assert.equal(
+        r.loads.reduce((n, v) => n + v, 0),
+        16
+      )
+      assert.equal(r.overflow, Math.max(0, a - cap))
+    }
+  assert.deepEqual(expertLoads(10, 6), {
+    loads: [10, 2, 2, 2],
+    ratio: 2.5,
+    overflow: 4
+  })
+})
+test('Parallel checks include coordination and refuse an unsupported comparison', () => {
+  assert.equal(checkTimeline(false, false).total, 13)
+  assert.equal(checkTimeline(true, false).total, 11)
+  assert.equal(checkTimeline(true, true).verified, 1)
+  assert.equal(checkTimeline(false, true).verified, 1)
 })

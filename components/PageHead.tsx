@@ -2,6 +2,7 @@ import Head from 'next/head'
 
 import { author, site as defaultSite, host } from '@/lib/config'
 import { getSocialImageUrl } from '@/lib/get-social-image-url'
+import { localPath, siteDescriptionZh, useChinese } from '@/lib/locale'
 import type { PageProps } from '@/lib/types'
 
 export function PageHead({
@@ -21,8 +22,10 @@ export function PageHead({
 }) {
   const name =
     title && title !== site.name ? title + ' · ' + site.name : site.name
-  const summary = description || site.description
-  const canonical = url || host + '/' + (pageId || '')
+  const zh = useChinese()
+  const summary = description || (zh ? siteDescriptionZh : site.description)
+  const path = '/' + (pageId || '')
+  const canonical = url || host + localPath(path, zh)
   const image = getSocialImageUrl(pageId || 'home')
   return (
     <Head>
@@ -32,10 +35,20 @@ export function PageHead({
       <meta name='description' content={summary} />
       {noIndex && <meta name='robots' content='noindex' />}
       <link rel='canonical' href={canonical} />
+      {!noIndex &&
+        ['en', 'zh', 'x-default'].map((lang) => (
+          <link
+            key={lang}
+            rel='alternate'
+            hrefLang={lang}
+            href={host + localPath(path, lang === 'zh')}
+          />
+        ))}
+      <meta property='og:locale' content={zh ? 'zh_CN' : 'en_US'} />
       <link
         rel='alternate'
         type='application/rss+xml'
-        href={host + '/feed'}
+        href={host + localPath('/feed', zh)}
         title={site.name}
       />
       <meta property='og:type' content={article ? 'article' : 'website'} />

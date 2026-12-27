@@ -1,11 +1,14 @@
 import type { Block, PageChunk } from 'notion-types'
 import { getBlockValue, parsePageId } from 'notion-utils'
 
+import library from '../content/library.json'
 import { rootNotionPageId } from './config'
 import { notion } from './notion-api'
 import { directPages, isChild } from './publication'
 
 export const publishingId = parsePageId(rootNotionPageId)
+export const building = process.env.NEXT_PHASE === 'phase-production-build'
+let buildRecords: Map<string, Block> | undefined
 
 function unpack(chunk: PageChunk) {
   const blocks = new Map<string, Block>()
@@ -32,16 +35,41 @@ export async function publicIndex(readingId: string) {
   const root = records.get(publishingId)
   // An explicit access loss must never trigger a fallback to old public pages.
   if (root?.type !== 'page' || !root.alive)
-    return { pages: [], records, accessible: false }
+    return { pages: [], libraryPages: [], records, accessible: false }
   await complete(records, root.content || [])
-  const pages = directPages(root, records)
+  const children = directPages(root, records)
+  const directory = children.find((p) => p.id === library.id)
+  const pages = children.filter((p) => p.id !== library.id)
+  const folders = new Set<string>(Object.values(library.folders))
+  const accepted = new Set<string>(Object.values(library.articles))
+  const libraryPages: Block[] = []
+  if (directory) {
+    // Resolve only the configured, public children along each complete path.
+    // Unrelated pages, shortcuts and imported ZIP reports are never indexed.
+    await complete(records, directory.content || [])
+    const sections = directPages(directory, records)
+    const watch = sections.find(
+      (p) => p.id === library.articles['industry-watch']
+    )
+    if (watch) libraryPages.push(watch)
+    const active = sections.filter((p) => folders.has(p.id))
+    await complete(
+      records,
+      active.flatMap((p) => p.content || [])
+    )
+    for (const folder of active)
+      for (const page of directPages(folder, records))
+        if (accepted.has(page.id)) libraryPages.push(page)
+  }
   await complete(
     records,
-    pages.flatMap((p) =>
-      p.id === readingId ? p.content || [] : (p.content || []).slice(0, 2)
+    [...pages, ...libraryPages].flatMap((p) =>
+      p.id === readingId || p.id === library.articles['industry-watch']
+        ? p.content || []
+        : (p.content || []).slice(0, 4)
     )
   )
-  return { pages, records, accessible: true }
+  return { pages, libraryPages, records, accessible: true }
 }
 
 const containers = new Set([
@@ -60,14 +88,47 @@ const containers = new Set([
   'sub_sub_header'
 ])
 
-export async function publicArticle(id: string) {
-  const records = unpack(await notion.getPageRaw(id))
+// Bulk-read visible articles in batches during a static build. A shared guide
+// is read once for both languages. Normal ISR only fetches the requested page.
+export async function prepareBuild(records: Map<string, Block>, ids: string[]) {
+  if (!building) return
+  const seen = new Set(ids)
+  let parents = ids
+    .map((id) => records.get(id))
+    .filter((b) => b?.type === 'page' && b.alive)
+  while (parents.length) {
+    await complete(
+      records,
+      parents.flatMap((b) => b.content || [])
+    )
+    const next: Block[] = []
+    for (const parent of parents) {
+      for (const key of parent.content || []) {
+        const b = records.get(key)
+        if (
+          !isChild(b, parent) ||
+          seen.has(key) ||
+          !containers.has(b.type) ||
+          !b.content?.length
+        )
+          continue
+        seen.add(key)
+        next.push(b)
+      }
+    }
+    parents = next
+  }
+  buildRecords = records
+}
+
+export async function publicArticle(id: string, parentId = publishingId) {
+  const records = buildRecords || unpack(await notion.getPageRaw(id))
   const root = records.get(id)
   if (
     root?.type !== 'page' ||
     !root.alive ||
     root.parent_table !== 'block' ||
-    root.parent_id !== publishingId
+    root.parent_id !== parentId
   )
     return null
   const tree = new Map<string, Block>([[root.id, root]])

@@ -10,7 +10,7 @@ const themeScript = `(function(){
 
 export default function Document() {
   return (
-    <Html lang='en'>
+    <Html>
       <Head>
         <link rel='icon' type='image/svg+xml' href='/mark.svg' />
         <link rel='apple-touch-icon' href='/favicon-192x192.png' />

@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import type { CodeBlock } from 'notion-types'
 import { getTextContent } from 'notion-utils'
 
+import { useChinese } from '@/lib/locale'
+
 import { Icon } from './Icons'
 
 async function highlight(source: string, language: string) {
@@ -25,6 +27,7 @@ async function highlight(source: string, language: string) {
 // Start with the same plain code on the server and client. Load the grammar
 // after hydration and let React update this block, without a document-wide scan.
 export function Code({ block }: { block: CodeBlock }) {
+  const zh = useChinese()
   const source = getTextContent(block.properties?.title)
   const name = getTextContent(block.properties?.language) || 'Text'
   const caption = getTextContent(block.properties?.caption)
@@ -65,10 +68,16 @@ export function Code({ block }: { block: CodeBlock }) {
         <span>{name}</span>
         <button type='button' onClick={copy} aria-live='polite'>
           <Icon name={status === 'Copied' ? 'check' : 'copy'} size={14} />
-          {status}
+          {zh
+            ? status === 'Copy'
+              ? '复制'
+              : status === 'Copied'
+              ? '已复制'
+              : '请选中代码后复制'
+            : status}
         </button>
       </div>
-      <pre tabIndex={0} aria-label={name + ' code'}>
+      <pre tabIndex={0} aria-label={name + (zh ? ' 代码' : ' code')}>
         {html ? (
           <code dangerouslySetInnerHTML={{ __html: html }} />
         ) : (

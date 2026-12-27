@@ -2,24 +2,29 @@ import type { GetServerSideProps } from 'next'
 
 import RSS from 'rss'
 
-import { description, host, language, name } from '@/lib/config'
+import { description, host, name } from '@/lib/config'
 import { getSiteMap } from '@/lib/get-site-map'
+import { localPath, siteDescriptionZh } from '@/lib/locale'
 
-export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+export const getServerSideProps: GetServerSideProps = async ({
+  res,
+  locale
+}) => {
+  const zh = locale === 'zh'
   const feed = new RSS({
     title: name,
-    description,
-    site_url: host,
-    feed_url: host + '/feed',
-    language,
+    description: zh ? siteDescriptionZh : description,
+    site_url: host + localPath('/', zh),
+    feed_url: host + localPath('/feed', zh),
+    language: zh ? 'zh-CN' : 'en',
     ttl: 1
   })
-  const { entries } = await getSiteMap()
+  const { entries } = await getSiteMap(locale)
   for (const entry of entries) {
-    if (entry.group !== 'Blog') continue
+    if (entry.group !== 'Blog' && entry.group !== 'Guide') continue
     feed.item({
       title: entry.title,
-      url: host + '/' + entry.slug,
+      url: host + localPath('/' + entry.slug, zh),
       date: new Date(entry.date),
       description: entry.description,
       categories: entry.tags

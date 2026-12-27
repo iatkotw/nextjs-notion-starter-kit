@@ -1,10 +1,23 @@
-export type Group = 'Blog' | 'Research' | 'Courses' | 'Commands' | 'Pages'
+export type Group =
+  | 'Blog'
+  | 'Research'
+  | 'Courses'
+  | 'Commands'
+  | 'Pages'
+  | 'Guide'
 
 export type Entry = {
   slug: string
   id?: string
   legacyId?: string
   subject?: string
+  track?: string
+  order?: number
+  translationId?: string
+  zhTitle?: string
+  zhDescription?: string
+  originalTitle?: string
+  originalOnly?: boolean
   title: string
   description: string
   tags: string[]
@@ -56,8 +69,8 @@ export const newArticles: Entry[] = [
   }
 ]
 
-export function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-US', {
+export function formatDate(iso: string, zh = false) {
+  return new Date(iso).toLocaleDateString(zh ? 'zh-CN' : 'en-US', {
     timeZone: 'UTC',
     month: 'short',
     day: 'numeric',
@@ -66,7 +79,16 @@ export function formatDate(iso: string) {
 }
 
 export function matches(entry: Entry, text: string) {
-  const words = [entry.title, entry.description, entry.group, ...entry.tags]
+  const words = [
+    entry.title,
+    entry.originalTitle,
+    entry.zhTitle,
+    entry.description,
+    entry.group,
+    entry.slug,
+    entry.track,
+    ...entry.tags
+  ]
     .join(' ')
     .toLowerCase()
   return text
@@ -82,7 +104,7 @@ export function findEntry(entries: Entry[], id: string) {
     entries.find((item) => item.slug === id) ||
     entries.find(
       (item) =>
-        [item.id, item.legacyId].some(
+        [item.id, item.legacyId, item.translationId].some(
           (value) => value && value.replace(/-/g, '') === clean
         ) ||
         (item.group === 'Blog' &&
@@ -95,6 +117,13 @@ export function findEntry(entries: Entry[], id: string) {
 
 export function topic(entry: Entry) {
   if (entry.slug === 'reading') return 'Reading'
+  if (entry.slug === 'industry-watch') return 'Industry watch'
+  if (entry.group === 'Guide') return entry.subject || 'Guide'
+  if (
+    entry.slug === 'efficient-llm-inference-episode-2' ||
+    entry.slug === 'understanding-transformerkv-cache'
+  )
+    return 'KV cache'
   if (entry.group !== 'Blog') return entry.group
   if (entry.subject) return entry.subject
   if (entry.tags.includes('Federated learning')) return 'Federated learning'

@@ -1,7 +1,7 @@
 import { siteConfig } from './lib/site-config'
 
 export default siteConfig({
-  // Only direct child pages of the dedicated public publishing directory.
+  // Dedicated public writing directory. Its curated subfolders are listed in content/library.json.
   rootNotionPageId: '443ad269520a802ebb8ce9ebc58497b1',
 
   // if you want to restrict pages to a single notion workspace (optional)
@@ -15,7 +15,7 @@ export default siteConfig({
 
   // open graph metadata (optional)
   description:
-    'Research articles and study notes by Yonghai Gong on LLM inference, federated learning and distributed optimization.',
+    'Yonghai Gong’s research on KV cache management, with guides to AI infrastructure, agent systems and recent engineering releases.',
   includeNotionIdInUrls: false,
 
   // social usernames (optional)

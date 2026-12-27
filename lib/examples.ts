@@ -4,7 +4,7 @@ export function cacheBudget(
   bandwidth: number,
   prefillMs: number
 ) {
-  const gib = (2 * 32 * 8192 * heads * 128 * 2) / 2 ** 30
+  const gib = cacheMiB(8192, heads) / 1024
   const setup = 10
   const fetchMs = setup + (1000 * gib) / bandwidth
   return {
@@ -57,4 +57,37 @@ export function relaxedSample(temperature: number) {
   )
   const sum = weights.reduce((a, b) => a + b)
   return weights.map((w) => w / sum)
+}
+
+// Example decoder has 32 layers, width 128 and two-byte KV elements.
+export function cacheMiB(tokens: number, heads: number) {
+  return (2 * 32 * tokens * heads * 128 * 2) / 2 ** 20
+}
+
+// Each of 16 tokens selects one expert. The remaining load is split evenly.
+export function expertLoads(first: number, capacity: number) {
+  const left = 16 - first
+  const loads = [
+    first,
+    ...[0, 1, 2].map((i) => Math.floor(left / 3) + (i < left % 3 ? 1 : 0))
+  ]
+  return {
+    loads,
+    ratio: Math.max(...loads) / 4,
+    overflow: loads.reduce((n, v) => n + Math.max(0, v - capacity), 0)
+  }
+}
+
+// Fixed costs from the worked example. This trace performs no network I/O.
+export function checkTimeline(parallel: boolean, timeout: boolean) {
+  const startA = parallel ? 3 : 1
+  const startB = parallel ? startA : startA + 4
+  const finish = Math.max(startA + 4, startB + 6)
+  return {
+    startA,
+    startB,
+    finish,
+    total: finish + 2,
+    verified: timeout ? 1 : 2
+  }
 }
